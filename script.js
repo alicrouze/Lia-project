@@ -244,16 +244,6 @@ function passerCarteSuivante() {
   carteSwipe.classList.add("cachee");
 
   if (indexCarte >= phrasesCartes.length) {
-    const numeroTheme = Number(currentCardTheme.replace("Thème ", ""));
-
-    if (numeroTheme < 7) {
-      currentCardTheme = "Thème " + (numeroTheme + 1);
-      phrasesCartes = BANQUE_CARTES[currentCardTheme];
-      indexCarte = 0;
-      setTimeout(afficherCarte, 500);
-      return;
-    }
-
     cartesFaites = true;
     if (resolveCartes) {
       const terminer = resolveCartes;
@@ -265,8 +255,6 @@ function passerCarteSuivante() {
 
   setTimeout(afficherCarte, 500);
 }
-
-
 
 function demanderNom() {
   const mots1 = ['Lune', 'Ombre', 'Braise', 'Écho', 'Sable', 'Océan', 'Nuage', 'Soleil'];
@@ -318,6 +306,16 @@ async function envoyer() {
 
     const attente = 1500 - (Date.now() - debut);
     if (attente > 0) await new Promise(r => setTimeout(r, attente));
+
+    // ALTERNANCE_CARTES_QUESTIONS
+    if (questionIndex > 0 && questionIndex % 10 === 0) {
+      const numeroThemeCarte = Number(currentCardTheme.replace("Thème ", ""));
+      if (numeroThemeCarte < 7) {
+        currentCardTheme = "Thème " + (numeroThemeCarte + 1);
+        cartesFaites = false;
+        await afficherCartes();
+      }
+    }
 
     let message = reaction;
 
