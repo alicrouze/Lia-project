@@ -266,6 +266,7 @@ function demanderNom() {
 }
 
 async function envoyer() {
+  if (sendBtn.disabled) return;
   const texte = input.value.trim();
   if (!texte) return;
 
