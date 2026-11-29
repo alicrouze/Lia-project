@@ -304,6 +304,7 @@ async function envoyer() {
 
     if (typeof reaction !== 'string') reaction = String(reaction || '');
     reaction = reaction.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+    reaction = reaction.replace(/[^.!?]*\?+/g, '').trim();
 
     const attente = 1500 - (Date.now() - debut);
     if (attente > 0) await new Promise(r => setTimeout(r, attente));
@@ -340,7 +341,7 @@ async function envoyer() {
     }
 
     bulleLia.textContent = message;
-    historique.push({ role: 'assistant', content: message });
+    historique.push({ role: 'assistant', content: reaction });
 
   } catch (e) {
     console.error(e);
