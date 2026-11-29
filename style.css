@@ -31,29 +31,30 @@ body { min-height: 100dvh; }
 }
 
 
-/* OMBRE DISCRÈTE DE LA LANTERNE */
+/* OMBRE PROJETÉE PAR LA LANTERNE */
 #accueil::before {
   content: "";
   position: absolute;
   left: 0;
-  bottom: 3.5%;
-  width: 115px;
-  height: 28px;
-  background: radial-gradient(ellipse, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0.14) 42%, transparent 75%);
-  filter: blur(5px);
+  bottom: 5.5%;
+  width: 125px;
+  height: 24px;
+  background: radial-gradient(ellipse, rgba(0,0,0,0.48) 0%, rgba(0,0,0,0.25) 45%, transparent 78%);
+  filter: blur(4px);
+  mix-blend-mode: multiply;
   pointer-events: none;
-  z-index: 0;
+  z-index: 1;
   animation: ombreflamme 6s ease-in-out infinite;
 }
 
 @keyframes ombreflamme {
   0%, 100% {
-    transform: translate(20px, -7px) scaleX(1.05);
-    opacity: 0.55;
+    transform: translate(24px, -2px) scaleX(1.1);
+    opacity: 0.75;
   }
   50% {
-    transform: translate(0, 9px) scaleX(0.8);
-    opacity: 0.35;
+    transform: translate(4px, 7px) scaleX(0.85);
+    opacity: 0.55;
   }
 }
 
