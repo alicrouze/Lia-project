@@ -30,6 +30,33 @@ body { min-height: 100dvh; }
   50% { transform: translateX(4px); }
 }
 
+
+/* OMBRE DISCRÈTE DE LA LANTERNE */
+#accueil::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 3.5%;
+  width: 115px;
+  height: 28px;
+  background: radial-gradient(ellipse, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0.14) 42%, transparent 75%);
+  filter: blur(5px);
+  pointer-events: none;
+  z-index: 0;
+  animation: ombreflamme 6s ease-in-out infinite;
+}
+
+@keyframes ombreflamme {
+  0%, 100% {
+    transform: translate(20px, -7px) scaleX(1.05);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate(0, 9px) scaleX(0.8);
+    opacity: 0.35;
+  }
+}
+
 /* ÉCRAN INTRO */
 #ecran-intro { position: fixed; inset: 0; width: 100vw; height: 100dvh; background: rgba(10, 15, 30, 0.96); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); z-index: 9998; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; padding: calc(25px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom)); color: #fff; text-align: center; opacity: 0; pointer-events: none; transition: opacity 1s ease; overflow-y: auto; }
 #ecran-intro.visible { opacity: 1; pointer-events: auto; }
