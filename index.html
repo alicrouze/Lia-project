@@ -8,6 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0a0f1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
 <script src="https://js.puter.com/v2/"></script>
@@ -193,6 +194,17 @@
   const instructions = document.getElementById("instructions-installation");
 
   let evenementInstallation = null;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+  if (ios) {
+    bouton.textContent = "Comment installer 3 ?";
+    instructions.innerHTML =
+      "Pour installer 3 sur votre iPhone :<br><br>" +
+      "1. Ouvrez cette page dans <strong>Safari</strong>.<br>" +
+      "2. Appuyez sur le bouton <strong>Partager</strong> (le carré avec une flèche vers le haut).<br>" +
+      "3. Choisissez <strong>Sur l’écran d’accueil</strong>.<br>" +
+      "4. Appuyez sur <strong>Ajouter</strong> en haut à droite.";
+  }
 
   function estInstallee() {
     return window.matchMedia("(display-mode: standalone)").matches ||
@@ -238,8 +250,6 @@
       }
       return;
     }
-
-    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
 
     if (ios) {
       instructions.innerHTML =
