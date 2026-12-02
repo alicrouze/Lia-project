@@ -85,8 +85,9 @@
     <div class="installation-titre">Une expérience à part.</div>
 
     <p class="installation-texte">
-      Pour retrouver 3 directement depuis l'écran d'accueil,
-      vous pouvez l'ajouter à votre téléphone comme une application.
+      Pour accéder à 3, vous devez d'abord installer
+      l'application sur l'écran d'accueil de votre téléphone.
+      Vous pourrez ensuite ouvrir 3 directement depuis son icône.
     </p>
 
     <button id="bouton-installer">
@@ -143,7 +144,6 @@
     <a href="#" onclick="ouvrirPanneau('cle')">Ma Clé</a>
     <a href="#" onclick="ouvrirPanneau('apropos')">À propos de 3</a>
     <a href="#" onclick="ouvrirPanneau('match')">Débloquer mon Match</a>
-    <a href="#" onclick="ouvrirInstallation(event); return false;">Installer 3</a>
   </div>
 
   <div id="input-zone">
@@ -274,11 +274,12 @@
     });
   }
 
-  window.ouvrirInstallation = function (event) {
-    if (event) event.preventDefault();
-    ecran.classList.add("visible");
-    document.body.style.overflow = "hidden";
-  };
+  afficherBlocage();
+
+  window.addEventListener("pageshow", afficherBlocage);
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) afficherBlocage();
+  });
 })();
 </script>
 
