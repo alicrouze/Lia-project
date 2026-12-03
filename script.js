@@ -329,6 +329,19 @@ async function envoyer() {
       const theme = banqueQuestions[indexTheme];
       const question = theme.questions[indexQuestion];
 
+      if (indexTheme < 7) {
+        const images = imagesThemes["Thème " + (indexTheme + 1)];
+        let indexImage = -1;
+
+        if (indexQuestion === 0 && indexTheme > 0) indexImage = 0;
+        else if (indexQuestion === 2) indexImage = 1;
+        else if (indexQuestion === 4) indexImage = 2;
+
+        if (images && indexImage >= 0 && images[indexImage]) {
+          await afficherImagePleinEcran(images[indexImage]);
+        }
+      }
+
       currentTheme = "Thème " + (indexTheme + 1);
 
       const indicateur = document.getElementById('theme-courant');
