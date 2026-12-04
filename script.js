@@ -106,7 +106,7 @@ async function initialiserSupabase() {
   }
 }
 
-async function enregistrerChoixCarte(carte, choix) {
+async function enregistrerChoixCarte(carte, choix, themeCarte) {
   if (!supabaseClient || !utilisateurId) {
     throw new Error("Session utilisateur indisponible.");
   }
@@ -115,7 +115,7 @@ async function enregistrerChoixCarte(carte, choix) {
 
   const ligne = {
     profil_id: utilisateurId,
-    theme: currentCardTheme,
+    theme: themeCarte || currentCardTheme,
     carte_titre: carte.titre,
     carte_type: carte.type,
     note: estPeche ? null : choix.note,
@@ -325,11 +325,7 @@ function afficherCartes() {
 
 function swipeCarte(note) {
   if (carteSwipe.classList.contains("cachee") || reponseEnCours) return;
-  if (choixCarteEnCours) {
-    reponseEnCours = true;
-    setTimeout(passerCarteSuivante, 0);
-    return;
-  }
+
   reponseEnCours = true;
   choixCarteEnCours = { note: note };
 
@@ -353,13 +349,10 @@ function swipeCarte(note) {
     setTimeout(passerCarteSuivante, 800);
   }
 }
+
 function choisirPeche(peche) {
   if (carteSwipe.classList.contains("cachee") || reponseEnCours) return;
-  if (choixCarteEnCours) {
-    reponseEnCours = true;
-    setTimeout(passerCarteSuivante, 0);
-    return;
-  }
+
   reponseEnCours = true;
   choixCarteEnCours = { peche: peche };
 
@@ -369,26 +362,19 @@ function choisirPeche(peche) {
   carteSwipe.style.opacity = "0";
   setTimeout(passerCarteSuivante, 400);
 }
-async function passerCarteSuivante() {
+
+function passerCarteSuivante() {
   if (!reponseEnCours) return;
 
   const carte = phrasesCartes[indexCarte];
+  const choix = choixCarteEnCours;
+  const themeCarte = currentCardTheme;
 
-  try {
-    if (!carte || !choixCarteEnCours) {
-      throw new Error("Choix de carte introuvable.");
-    }
-
-    await enregistrerChoixCarte(carte, choixCarteEnCours);
-  } catch (error) {
-    console.error("Erreur d'enregistrement de la carte :", error);
-    reponseEnCours = false;
-    afficherCarte();
-    ajouterBulle(
-      "Je n'ai pas réussi à enregistrer ce choix. Vérifie ta connexion puis réessaie.",
-      "lia"
-    );
-    return;
+  // L'enregistrement se fait en arrière-plan, sans bloquer l'animation.
+  if (carte && choix) {
+    enregistrerChoixCarte(carte, choix, themeCarte).catch(function(error) {
+      console.error("Erreur d'enregistrement de la carte :", error);
+    });
   }
 
   choixCarteEnCours = null;
