@@ -33,6 +33,123 @@ let questionIndex = 0;
 let cartesFaites = false;
 let resolveCartes = null;
 
+const SUPABASE_URL = 'https://bgtnraqwaxzeapdrheio.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_2NWC1qkJKWGKR8yGcyv6Yg_IQTPCdf3';
+
+let supabaseClient = null;
+let utilisateurId = null;
+let choixCarteEnCours = null;
+
+async function initialiserSupabase() {
+  if (!window.supabase) {
+    throw new Error("La bibliothèque Supabase n'est pas chargée.");
+  }
+
+  supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+  );
+
+  let { data: sessionData, error: sessionError } =
+    await supabaseClient.auth.getSession();
+
+  if (sessionError) throw sessionError;
+
+  let utilisateur = sessionData.session
+    ? sessionData.session.user
+    : null;
+
+  if (!utilisateur) {
+    const { data, error } =
+      await supabaseClient.auth.signInAnonymously();
+
+    if (error) throw error;
+    utilisateur = data.user;
+  }
+
+  utilisateurId = utilisateur.id;
+
+  const { data: profil, error: profilError } =
+    await supabaseClient
+      .from('profils')
+      .select('pseudo')
+      .eq('id', utilisateurId)
+      .maybeSingle();
+
+  if (profilError) throw profilError;
+
+  if (profil && profil.pseudo) {
+    nomUtilisateur = profil.pseudo;
+  } else {
+    nomUtilisateur = await demanderNom();
+
+    let resultat = await supabaseClient
+      .from('profils')
+      .upsert(
+        { id: utilisateurId, pseudo: nomUtilisateur },
+        { onConflict: 'id' }
+      );
+
+    // En cas de collision de pseudo, on ajoute un suffixe.
+    if (resultat.error && resultat.error.code === '23505') {
+      nomUtilisateur += '-' + Math.floor(1000 + Math.random() * 9000);
+
+      resultat = await supabaseClient
+        .from('profils')
+        .upsert(
+          { id: utilisateurId, pseudo: nomUtilisateur },
+          { onConflict: 'id' }
+        );
+    }
+
+    if (resultat.error) throw resultat.error;
+  }
+}
+
+async function enregistrerChoixCarte(carte, choix) {
+  if (!supabaseClient || !utilisateurId) {
+    throw new Error("Session utilisateur indisponible.");
+  }
+
+  const estPeche = carte.type === 'peches';
+
+  const ligne = {
+    profil_id: utilisateurId,
+    theme: currentCardTheme,
+    carte_titre: carte.titre,
+    carte_type: carte.type,
+    note: estPeche ? null : choix.note,
+    peche_choisi: estPeche ? choix.peche : null
+  };
+
+  const { error } = await supabaseClient
+    .from('reponses_cartes')
+    .upsert(ligne, {
+      onConflict: 'profil_id,theme,carte_titre'
+    });
+
+  if (error) throw error;
+}
+
+
+async function enregistrerReponseQuestion(numeroQuestion, texte) {
+  if (!supabaseClient || !utilisateurId) {
+    throw new Error("Session utilisateur indisponible.");
+  }
+
+  const { error } = await supabaseClient
+    .from('reponses')
+    .upsert({
+      profil_id: utilisateurId,
+      numero_question: numeroQuestion,
+      reponse: texte
+    }, {
+      onConflict: 'profil_id,numero_question'
+    });
+
+  if (error) throw error;
+}
+
 function ajouterBulle(texte, type) {
   const b = document.createElement('div');
   b.className = 'bulle ' + type;
@@ -208,7 +325,13 @@ function afficherCartes() {
 
 function swipeCarte(note) {
   if (carteSwipe.classList.contains("cachee") || reponseEnCours) return;
+  if (choixCarteEnCours) {
+    reponseEnCours = true;
+    setTimeout(passerCarteSuivante, 0);
+    return;
+  }
   reponseEnCours = true;
+  choixCarteEnCours = { note: note };
 
   if (note >= 4) {
     carteSwipe.style.transition = "transform 1s ease, opacity 1s ease, background 0.3s ease";
@@ -230,19 +353,45 @@ function swipeCarte(note) {
     setTimeout(passerCarteSuivante, 800);
   }
 }
-
 function choisirPeche(peche) {
   if (carteSwipe.classList.contains("cachee") || reponseEnCours) return;
+  if (choixCarteEnCours) {
+    reponseEnCours = true;
+    setTimeout(passerCarteSuivante, 0);
+    return;
+  }
   reponseEnCours = true;
+  choixCarteEnCours = { peche: peche };
+
   carteSwipe.style.transition = "all 0.4s ease";
   carteSwipe.style.background = "rgba(212, 169, 96, 0.5)";
   carteSwipe.style.transform = "scale(1.05)";
   carteSwipe.style.opacity = "0";
   setTimeout(passerCarteSuivante, 400);
 }
-
-function passerCarteSuivante() {
+async function passerCarteSuivante() {
   if (!reponseEnCours) return;
+
+  const carte = phrasesCartes[indexCarte];
+
+  try {
+    if (!carte || !choixCarteEnCours) {
+      throw new Error("Choix de carte introuvable.");
+    }
+
+    await enregistrerChoixCarte(carte, choixCarteEnCours);
+  } catch (error) {
+    console.error("Erreur d'enregistrement de la carte :", error);
+    reponseEnCours = false;
+    afficherCarte();
+    ajouterBulle(
+      "Je n'ai pas réussi à enregistrer ce choix. Vérifie ta connexion puis réessaie.",
+      "lia"
+    );
+    return;
+  }
+
+  choixCarteEnCours = null;
   reponseEnCours = false;
   indexCarte++;
   carteSwipe.classList.add("cachee");
@@ -259,7 +408,6 @@ function passerCarteSuivante() {
 
   setTimeout(afficherCarte, 500);
 }
-
 function demanderNom() {
   const mots1 = ['Lune', 'Ombre', 'Braise', 'Écho', 'Sable', 'Océan', 'Nuage', 'Soleil'];
   const mots2 = ['Douce', 'Sauvage', 'Secrète', 'Perdue', 'Profonde', 'Silencieuse', 'Étoilée', 'Nue'];
@@ -280,6 +428,10 @@ async function envoyer() {
   historique.push({ role: 'user', content: texte });
 
   try {
+    if (questionIndex >= 1 && questionIndex <= 80) {
+      await enregistrerReponseQuestion(questionIndex, texte);
+    }
+
     if (!cartesFaites) {
       await afficherCartes();
     }
@@ -393,7 +545,14 @@ async function chargerQuestions() {
 
 async function demarrer() {
   await chargerQuestions();
-  nomUtilisateur = await demanderNom();
+
+  try {
+    await initialiserSupabase();
+  } catch (error) {
+    console.error("Erreur de connexion Supabase :", error);
+    alert("Impossible de préparer ton profil. Vérifie ta connexion puis réessaie.");
+    return;
+  }
 
   var sexeUser = document.getElementById('sexe-user') ? document.getElementById('sexe-user').value : "Non précisé";
   var sexeCherche = document.getElementById('sexe-cherche') ? document.getElementById('sexe-cherche').value : "Non précisé";
