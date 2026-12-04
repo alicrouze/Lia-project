@@ -2,81 +2,81 @@
   {
     "titre": "LA PERSONA",
     "questions": [
-      "Adaptez-vous votre comportement selon les personnes que vous côtoyez ?",
-      "Vous arrive-t-il de jouer un rôle au travail ou en société ?",
-      "Avez-vous le sentiment que les autres ne connaissent pas votre vraie personnalité ?",
-      "Êtes-vous mal à l'aise quand on vous voit sans votre « façade » habituelle ?",
-      "Votre image sociale compte-t-elle beaucoup pour vous ?"
+      "Est-ce que tu changes parfois de comportement selon les personnes que tu côtoies ?",
+      "Est-ce que tu as parfois l'impression de jouer un rôle au travail ou avec les autres ?",
+      "Est-ce que tu as le sentiment que les autres ne connaissent pas vraiment ta personnalité ?",
+      "Est-ce que tu te sens parfois mal à l'aise quand les autres découvrent ce que tu caches derrière ton apparence habituelle ?",
+      "Quelle importance accordes-tu à l'image que les autres ont de toi ?"
     ]
   },
   {
     "titre": "L'OMBRE",
     "questions": [
-      "Certains traits de caractère chez les autres vous irritent-ils de manière disproportionnée ?",
-      "Avez-vous parfois des pensées ou des pulsions dont vous avez honte ?",
-      "Vous arrive-t-il de réagir de façon qui vous surprend vous-même ?",
-      "Projetez-vous parfois vos défauts sur les autres ?",
-      "Avez-vous déjà ressenti de l'envie ou de la jalousie que vous n'osiez pas admettre ?"
+      "Est-ce que certains traits de caractère chez les autres t'agacent parfois sans que tu comprennes vraiment pourquoi ?",
+      "Est-ce qu'il t'arrive d'avoir des pensées ou des envies que tu préfères garder pour toi ?",
+      "Est-ce que tu t'es déjà surpris à réagir d'une manière que tu ne te connaissais pas ?",
+      "Est-ce que tu reconnais parfois chez les autres des défauts que tu as du mal à accepter chez toi ?",
+      "As-tu déjà ressenti de l'envie ou de la jalousie sans oser te l'avouer ?"
     ]
   },
   {
     "titre": "L'ANIMA ET L'ANIMUS",
     "questions": [
-      "Vous sentez-vous attiré(e) par des personnes qui incarnent un idéal presque irréel ?",
-      "Tombez-vous amoureux(se) en projetant une image idéalisée sur l'autre ?",
-      "Reconnaissez-vous en vous des qualités traditionnellement associées au sexe opposé ?",
-      "Les mêmes types de partenaires se répètent-ils dans votre vie amoureuse ?",
-      "Avez-vous déjà rêvé d'une figure du sexe opposé qui vous guide ou vous trouble ?"
+      "Est-ce que tu es parfois attiré par des personnes qui semblent incarner un idéal presque irréel ?",
+      "Est-ce qu'il t'arrive de tomber amoureux d'une image que tu t'es construite de l'autre ?",
+      "Est-ce que tu retrouves parfois en toi des qualités que tu associes traditionnellement au sexe opposé ?",
+      "As-tu remarqué que tu es souvent attiré par les mêmes types de personnes ?",
+      "As-tu déjà rêvé d'une personne du sexe opposé qui semblait te guider ou te troubler ?"
     ]
   },
   {
     "titre": "LE SOI ET L'INDIVIDUATION",
     "questions": [
-      "Ressentez-vous le besoin de donner un sens profond à votre vie ?",
-      "Avez-vous déjà eu le sentiment de devenir « plus vous-même » avec le temps ?",
-      "Traversez-vous ou avez-vous traversé une crise qui a transformé votre vision de vous ?",
-      "Vous arrive-t-il de ressentir une unité intérieure, un sentiment de complétude ?",
-      "La quête de spiritualité ou de sens vous attire-t-elle ?"
+      "Ressens-tu parfois le besoin de trouver un sens plus profond à ta vie ?",
+      "As-tu le sentiment d'être devenu davantage toi-même avec le temps ?",
+      "As-tu déjà traversé une période difficile qui a profondément changé ta façon de te voir ?",
+      "T'arrive-t-il de ressentir une forme d'harmonie intérieure, comme si toutes les parties de toi étaient enfin à leur place ?",
+      "Est-ce que la spiritualité ou la recherche de sens occupe une place dans ta vie ?"
     ]
   },
   {
     "titre": "L'INCONSCIENT COLLECTIF ET LES ARCHÉTYPES",
     "questions": [
-      "Certains symboles (feu, eau, serpent, arbre) vous touchent-ils particulièrement ?",
-      "Vous reconnaissez-vous dans un archétype (le héros, le sage, le rebelle, le protecteur) ?",
-      "Certains mythes ou contes vous ont-ils marqué(e) de façon durable ?",
-      "Avez-vous déjà ressenti une émotion intense face à une image ou une histoire sans pouvoir l'expliquer ?",
-      "Avez-vous eu des rêves qui semblaient « plus grands que vous » ?"
+      "Est-ce que certains symboles, comme le feu, l'eau, le serpent ou l'arbre, éveillent quelque chose de particulier en toi ?",
+      "Est-ce que tu te reconnais dans certaines figures comme le héros, le sage, le rebelle ou le protecteur ?",
+      "Y a-t-il des mythes ou des contes qui t'ont marqué profondément ?",
+      "As-tu déjà ressenti une émotion intense devant une image ou une histoire sans réussir à comprendre pourquoi ?",
+      "As-tu déjà fait des rêves qui te semblaient plus grands que ta propre histoire ?"
     ]
   },
   {
     "titre": "INTROVERSION / EXTRAVERSION",
     "questions": [
-      "Vous ressourcez-vous principalement dans la solitude ?",
-      "Préférez-vous agir avant de réfléchir ?",
-      "Êtes-vous plus énergisé(e) après une soirée entre amis qu'après une soirée seul(e) ?",
-      "Votre monde intérieur est-il plus important pour vous que le monde extérieur ?",
-      "Aimez-vous être au centre de l'attention ?"
+      "Est-ce que tu retrouves surtout ton énergie lorsque tu es seul ?",
+      "As-tu tendance à agir spontanément avant de prendre le temps de réfléchir ?",
+      "Est-ce qu'une soirée entre amis te donne davantage d'énergie qu'une soirée passée seul ?",
+      "Ton monde intérieur compte-t-il parfois davantage pour toi que ce qui se passe autour de toi ?",
+      "Est-ce que tu aimes attirer l'attention ou préfères-tu rester dans l'ombre ?"
     ]
   },
   {
     "titre": "LES QUATRE FONCTIONS",
     "questions": [
-      "Prenez-vous vos décisions principalement par analyse logique ?",
-      "Vous fiez-vous d'abord à vos ressentis et à vos valeurs ?",
-      "Êtes-vous attentif(ve) aux détails concrets et à l'instant présent ?",
-      "Avez-vous souvent des intuitions justes sans savoir pourquoi ?",
-      "Vous projetez-vous plus facilement dans l'avenir que dans le concret ?"
+      "Quand tu prends une décision importante, est-ce que tu privilégies surtout la logique ?",
+      "Est-ce que tu te fies davantage à tes émotions et à tes valeurs qu'à la raison ?",
+      "As-tu tendance à remarquer les détails concrets et à vivre pleinement l'instant présent ?",
+      "Est-ce que ton intuition te donne parfois des réponses justes sans que tu saches vraiment les expliquer ?",
+      "Est-ce que tu te projettes plus facilement dans ce qui pourrait arriver que dans ce qui existe déjà ?"
     ]
   },
   {
     "titre": "LES COMPLEXES ET LES RÊVES",
     "questions": [
-      "Certains sujets déclenchent-ils chez vous une réaction émotionnelle disproportionnée ?",
-      "Vous retrouvez-vous à répéter les mêmes schémas relationnels ?",
-      "Vous souvenez-vous régulièrement de vos rêves ?",
-      "Certains rêves récurrents vous suivent-ils depuis longtemps ?",
-      "Avez-vous le sentiment qu'un conflit intérieur ancien influence encore vos choix ?"
+      "Y a-t-il des sujets qui déclenchent chez toi des réactions émotionnelles plus fortes que tu ne le voudrais ?",
+      "As-tu remarqué que tu répètes parfois les mêmes histoires ou les mêmes erreurs dans tes relations ?",
+      "Est-ce que tu te souviens souvent de tes rêves au réveil ?",
+      "Y a-t-il des rêves qui reviennent dans ta vie depuis longtemps ?",
+      "As-tu parfois le sentiment qu'une ancienne blessure influence encore tes choix aujourd'hui ?"
     ]
   }
 ]
