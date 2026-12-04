@@ -321,7 +321,7 @@ async function envoyer() {
       }
     }
 
-    let message = reaction;
+    bulleLia.textContent = reaction;
 
     if (questionIndex < 80) {
       const indexTheme = Math.floor(questionIndex / 5);
@@ -347,15 +347,15 @@ async function envoyer() {
       const indicateur = document.getElementById('theme-courant');
       if (indicateur) indicateur.textContent = theme.titre;
 
-      message += (message ? "\n\n" : "") + question;
+      ajouterBulle(question, 'lia');
       questionIndex++;
       compteurQuestions++;
     } else {
-      message += (message ? "\n\n" : "") +
+      bulleLia.textContent = reaction +
+        (reaction ? "\n\n" : "") +
         "Merci pour ta sincérité. Nous avons parcouru les 16 thèmes et les 80 questions. Tes réponses vont permettre de mieux comprendre ta personnalité et tes attentes.";
     }
 
-    bulleLia.textContent = message;
     historique.push({ role: 'assistant', content: reaction });
 
   } catch (e) {
