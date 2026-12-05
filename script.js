@@ -476,6 +476,62 @@ const BANQUE_CARTES = {
 
 let phrasesCartes = BANQUE_CARTES["Thème 1"];
 let indexCarte = 0;
+const cartesDejaFaites = new Set();
+
+async function enregistrerProgression() {
+  if (!supabaseClient || !utilisateurId) return;
+
+  const { error } = await supabaseClient
+    .from('progression_parcours')
+    .upsert({
+      profil_id: utilisateurId,
+      prochaine_question: questionIndex,
+      theme_cartes: currentCardTheme,
+      updated_at: new Date().toISOString()
+    }, {
+      onConflict: 'profil_id'
+    });
+
+  if (error) throw error;
+}
+
+async function chargerProgression() {
+  cartesDejaFaites.clear();
+  questionIndex = 0;
+  currentCardTheme = "Thème 1";
+  cartesFaites = false;
+
+  const { data: progression, error: erreurProgression } = await supabaseClient
+    .from('progression_parcours')
+    .select('prochaine_question, theme_cartes')
+    .eq('profil_id', utilisateurId)
+    .maybeSingle();
+
+  if (erreurProgression) throw erreurProgression;
+
+  if (progression) {
+    questionIndex = progression.prochaine_question || 0;
+    currentCardTheme = progression.theme_cartes || "Thème 1";
+  }
+
+  const { data: cartes, error: erreurCartes } = await supabaseClient
+    .from('reponses_cartes')
+    .select('theme, carte_titre')
+    .eq('profil_id', utilisateurId);
+
+  if (erreurCartes) throw erreurCartes;
+
+  (cartes || []).forEach(function(carte) {
+    cartesDejaFaites.add(carte.theme + "|" + carte.carte_titre);
+  });
+
+  const liste = BANQUE_CARTES[currentCardTheme] || [];
+  cartesFaites = liste.length > 0 &&
+    liste.every(carte =>
+      cartesDejaFaites.has(currentCardTheme + "|" + carte.titre)
+    );
+}
+
 let reponseEnCours = false;
 const carteSwipe = document.getElementById('carte-swipe');
 const carteTexte = document.getElementById('carte-texte');
@@ -517,7 +573,20 @@ function afficherCartes() {
   return new Promise(function(resolve) {
     resolveCartes = resolve;
     indexCarte = 0;
-    phrasesCartes = BANQUE_CARTES[currentCardTheme];
+
+    phrasesCartes = (BANQUE_CARTES[currentCardTheme] || []).filter(
+      carte => !cartesDejaFaites.has(currentCardTheme + "|" + carte.titre)
+    );
+
+    if (phrasesCartes.length === 0) {
+      cartesFaites = true;
+      carteSwipe.classList.add("cachee");
+      resolveCartes = null;
+      resolve();
+      return;
+    }
+
+    cartesFaites = false;
     afficherCarte();
   });
 }
@@ -562,36 +631,45 @@ function choisirPeche(peche) {
   setTimeout(passerCarteSuivante, 400);
 }
 
-function passerCarteSuivante() {
+async function passerCarteSuivante() {
   if (!reponseEnCours) return;
 
   const carte = phrasesCartes[indexCarte];
   const choix = choixCarteEnCours;
   const themeCarte = currentCardTheme;
 
-  // L'enregistrement se fait en arrière-plan, sans bloquer l'animation.
-  if (carte && choix) {
-    enregistrerChoixCarte(carte, choix, themeCarte).catch(function(error) {
-      console.error("Erreur d'enregistrement de la carte :", error);
-    });
-  }
-
-  choixCarteEnCours = null;
-  reponseEnCours = false;
-  indexCarte++;
-  carteSwipe.classList.add("cachee");
-
-  if (indexCarte >= phrasesCartes.length) {
-    cartesFaites = true;
-    if (resolveCartes) {
-      const terminer = resolveCartes;
-      resolveCartes = null;
-      terminer();
+  try {
+    if (carte && choix) {
+      await enregistrerChoixCarte(carte, choix, themeCarte);
+      cartesDejaFaites.add(themeCarte + "|" + carte.titre);
     }
-    return;
-  }
 
-  setTimeout(afficherCarte, 500);
+    choixCarteEnCours = null;
+    reponseEnCours = false;
+    indexCarte++;
+    carteSwipe.classList.add("cachee");
+
+    if (indexCarte >= phrasesCartes.length) {
+      cartesFaites = true;
+      await enregistrerProgression();
+
+      if (resolveCartes) {
+        const terminer = resolveCartes;
+        resolveCartes = null;
+        terminer();
+      }
+      return;
+    }
+
+    await enregistrerProgression();
+    setTimeout(afficherCarte, 500);
+  } catch (error) {
+    console.error("Erreur d'enregistrement de la carte :", error);
+    reponseEnCours = false;
+    alert("Ta réponse n'a pas pu être enregistrée. Réessaie.");
+    carteSwipe.style.opacity = "1";
+    carteSwipe.style.transform = "scale(1)";
+  }
 }
 function demanderNom() {
   const mots1 = ['Lune', 'Ombre', 'Braise', 'Écho', 'Sable', 'Océan', 'Nuage', 'Soleil'];
@@ -648,11 +726,13 @@ async function envoyer() {
     const attente = 1500 - (Date.now() - debut);
     if (attente > 0) await new Promise(r => setTimeout(r, attente));
 
-    // ALTERNANCE_CARTES_QUESTIONS
+    // ALTERNANCE_CARTES_QUESTIONS : reprise sans sauter de thème
     if (questionIndex > 0 && questionIndex % 10 === 0) {
-      const numeroThemeCarte = Number(currentCardTheme.replace("Thème ", ""));
-      if (numeroThemeCarte < 7) {
-        currentCardTheme = "Thème " + (numeroThemeCarte + 1);
+      const numeroThemeAttendu = Math.min(7, Math.floor(questionIndex / 10) + 1);
+      const numeroThemeActuel = Number(currentCardTheme.replace("Thème ", ""));
+
+      if (numeroThemeAttendu > numeroThemeActuel) {
+        currentCardTheme = "Thème " + numeroThemeAttendu;
         cartesFaites = false;
         await afficherCartes();
       }
@@ -688,6 +768,7 @@ async function envoyer() {
       bulleLia.textContent = reaction + (reaction ? "\n\n" : "") + question;
       questionIndex++;
       compteurQuestions++;
+      await enregistrerProgression();
     } else {
       bulleLia.textContent = reaction +
         (reaction ? "\n\n" : "") +
@@ -734,14 +815,17 @@ async function demarrer() {
 
   try {
     await initialiserSupabase();
+    await chargerProgression();
   } catch (error) {
-    console.error("Erreur de connexion Supabase :", error);
-    alert("Impossible de préparer ton profil. Vérifie ta connexion puis réessaie.");
+    console.error("Erreur de chargement du profil ou de la progression :", error);
+    alert("Impossible de récupérer ta progression : " + (error.message || error));
     return;
   }
 
-  var sexeUser = document.getElementById('sexe-user') ? document.getElementById('sexe-user').value : "Non précisé";
-  var sexeCherche = document.getElementById('sexe-cherche') ? document.getElementById('sexe-cherche').value : "Non précisé";
+  var sexeUser = document.getElementById('sexe-user')
+    ? document.getElementById('sexe-user').value : "Non précisé";
+  var sexeCherche = document.getElementById('sexe-cherche')
+    ? document.getElementById('sexe-cherche').value : "Non précisé";
 
   historique = [
     { role: 'system', content: LIA_PERSONA },
@@ -749,17 +833,35 @@ async function demarrer() {
   ];
 
   await new Promise(r => setTimeout(r, 2000));
-  await afficherImagePleinEcran(imagesThemes["Thème 1"][0]);
 
   input.placeholder = 'Écris-moi quelque chose...';
-  sendBtn.addEventListener('click', envoyer);
-  input.addEventListener('keypress', function(e) {
+  sendBtn.onclick = envoyer;
+  input.onkeypress = function(e) {
     if (e.key === 'Enter') envoyer();
-  });
+  };
 
-  ajouterBulle("Bonjour, je suis 3.\n\n\"Sur une montre, ce ne sont pas les aiguilles qui indiquent le temps qui passe, mais l'usure du bracelet.\"\n\nEs-tu prêt(e) à commencer ?", 'lia');
+  if (questionIndex > 0 && questionIndex <= 80) {
+    const indexTheme = Math.floor((questionIndex - 1) / 5);
+    const indexQuestion = (questionIndex - 1) % 5;
+    const theme = banqueQuestions[indexTheme];
+    const question = theme.questions[indexQuestion];
 
-  historique.push({ role: 'assistant', content: "Bonjour, je suis 3. Es-tu prêt(e) à commencer ?" });
+    currentTheme = "Thème " + (indexTheme + 1);
+
+    const indicateur = document.getElementById('theme-courant');
+    if (indicateur) indicateur.textContent = theme.titre;
+
+    ajouterBulle("Nous reprenons là où nous nous étions arrêtés.\n\n" + question, 'lia');
+    historique.push({ role: 'assistant', content: question });
+  } else if (questionIndex >= 80) {
+    ajouterBulle("Nous avons déjà parcouru les 16 thèmes et les 80 questions. Tes réponses sont bien conservées.", 'lia');
+  } else {
+    await afficherImagePleinEcran(imagesThemes["Thème 1"][0]);
+
+    ajouterBulle("Bonjour, je suis 3.\n\n\"Sur une montre, ce ne sont pas les aiguilles qui indiquent le temps qui passe, mais l'usure du bracelet.\"\n\nEs-tu prêt(e) à commencer ?", 'lia');
+
+    historique.push({ role: 'assistant', content: "Bonjour, je suis 3. Es-tu prêt(e) à commencer ?" });
+  }
 }
 
 document.getElementById('accueil').addEventListener('click', function() {
