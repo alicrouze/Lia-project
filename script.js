@@ -40,70 +40,269 @@ let supabaseClient = null;
 let utilisateurId = null;
 let choixCarteEnCours = null;
 
-async function initialiserSupabase() {
+function preparerClientSupabase() {
   if (!window.supabase) {
     throw new Error("La bibliothèque Supabase n'est pas chargée.");
   }
 
-  supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_ANON_KEY
-  );
+  if (!supabaseClient) {
+    supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_ANON_KEY
+    );
+  }
+}
 
-  let { data: sessionData, error: sessionError } =
-    await supabaseClient.auth.getSession();
+async function initialiserSupabase() {
+  preparerClientSupabase();
 
-  if (sessionError) throw sessionError;
+  const { data, error } = await supabaseClient.auth.getSession();
+  if (error) throw error;
 
-  let utilisateur = sessionData.session
-    ? sessionData.session.user
-    : null;
+  const utilisateur = data.session ? data.session.user : null;
 
   if (!utilisateur) {
-    const { data, error } =
-      await supabaseClient.auth.signInAnonymously();
-
-    if (error) throw error;
-    utilisateur = data.user;
+    throw new Error("Tu dois créer un compte ou te connecter.");
   }
 
   utilisateurId = utilisateur.id;
 
-  const { data: profil, error: profilError } =
-    await supabaseClient
-      .from('profils')
-      .select('pseudo')
-      .eq('id', utilisateurId)
-      .maybeSingle();
+  const { data: profil, error: profilError } = await supabaseClient
+    .from('profils')
+    .select('pseudo')
+    .eq('id', utilisateurId)
+    .maybeSingle();
 
   if (profilError) throw profilError;
+  if (!profil || !profil.pseudo) {
+    throw new Error("Ton profil est introuvable.");
+  }
 
-  if (profil && profil.pseudo) {
-    nomUtilisateur = profil.pseudo;
+  nomUtilisateur = profil.pseudo;
+}
+
+async function appelerGestionIdentite(action, pseudo, motDePasse, cleRecuperation) {
+  const reponse = await fetch(
+    'https://bgtnraqwaxzeapdrheio.supabase.co/functions/v1/gestion-identite-',
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_ANON_KEY
+      },
+      body: JSON.stringify({
+        action: action,
+        pseudo: pseudo,
+        motDePasse: motDePasse,
+        cleRecuperation: cleRecuperation
+      })
+    }
+  );
+
+  let resultat;
+  try {
+    resultat = await reponse.json();
+  } catch {
+    throw new Error("Réponse invalide du serveur.");
+  }
+
+  if (!reponse.ok || !resultat.ok) {
+    throw new Error(resultat.error || "Une erreur est survenue.");
+  }
+
+  return resultat;
+}
+
+async function appliquerSessionIdentite(resultat, pseudo) {
+  preparerClientSupabase();
+
+  if (!resultat.session ||
+      !resultat.session.access_token ||
+      !resultat.session.refresh_token) {
+    return false;
+  }
+
+  const { data, error } = await supabaseClient.auth.setSession({
+    access_token: resultat.session.access_token,
+    refresh_token: resultat.session.refresh_token
+  });
+
+  if (error) throw error;
+
+  utilisateurId = data.session.user.id;
+  nomUtilisateur = resultat.pseudo || pseudo;
+
+  return true;
+}
+
+function afficherMessageIdentite(message) {
+  document.getElementById('identite-message').textContent = message;
+}
+
+function afficherCleRecuperation(cle, sessionActive) {
+  cleRecuperationCourante = cle;
+
+  document.getElementById('cle-recuperation-affichee').textContent = cle;
+  document.getElementById('zone-cle-recuperation').hidden = false;
+
+  const bouton = document.querySelector('#zone-cle-recuperation button:last-child');
+
+  if (sessionActive) {
+    bouton.textContent = "J'ai conservé ma clé, continuer";
+    bouton.onclick = entrerDansLeChat;
   } else {
-    nomUtilisateur = await demanderNom();
+    bouton.textContent = "Retour à la connexion";
+    bouton.onclick = retourConnexionApresCle;
+  }
 
-    let resultat = await supabaseClient
-      .from('profils')
-      .upsert(
-        { id: utilisateurId, pseudo: nomUtilisateur },
-        { onConflict: 'id' }
-      );
+  document.getElementById('identite-pseudo').value = nomUtilisateur || '';
+  document.getElementById('zone-recuperation').hidden = true;
+}
 
-    // En cas de collision de pseudo, on ajoute un suffixe.
-    if (resultat.error && resultat.error.code === '23505') {
-      nomUtilisateur += '-' + Math.floor(1000 + Math.random() * 9000);
+let cleRecuperationCourante = null;
 
-      resultat = await supabaseClient
-        .from('profils')
-        .upsert(
-          { id: utilisateurId, pseudo: nomUtilisateur },
-          { onConflict: 'id' }
-        );
+async function creerCompte() {
+  const pseudo = document.getElementById('identite-pseudo').value.trim();
+  const motDePasse = document.getElementById('identite-motdepasse').value;
+
+  if (pseudo.length < 3 || pseudo.length > 32) {
+    afficherMessageIdentite("Le pseudo doit contenir entre 3 et 32 caractères.");
+    return;
+  }
+
+  if (motDePasse.length < 6) {
+    afficherMessageIdentite("Le mot de passe doit contenir au moins 6 caractères.");
+    return;
+  }
+
+  afficherMessageIdentite("Création de ton compte...");
+
+  try {
+    const resultat = await appelerGestionIdentite(
+      'creer', pseudo, motDePasse, null
+    );
+
+    const sessionActive = await appliquerSessionIdentite(resultat, pseudo);
+
+    if (!resultat.cleRecuperation) {
+      throw new Error("Le compte est créé, mais la clé de récupération n'a pas été reçue. Ne ferme pas cette page et contacte le support.");
     }
 
-    if (resultat.error) throw resultat.error;
+    afficherMessageIdentite(
+      sessionActive
+        ? "Ton compte est créé. Conserve cette clé avant de continuer."
+        : "Ton compte est créé. Conserve cette clé, puis connecte-toi."
+    );
+
+    afficherCleRecuperation(resultat.cleRecuperation, sessionActive);
+
+  } catch (error) {
+    afficherMessageIdentite(error.message);
   }
+}
+
+async function connecterCompte() {
+  const pseudo = document.getElementById('identite-pseudo').value.trim();
+  const motDePasse = document.getElementById('identite-motdepasse').value;
+
+  if (!pseudo || !motDePasse) {
+    afficherMessageIdentite("Entre ton pseudo et ton mot de passe.");
+    return;
+  }
+
+  afficherMessageIdentite("Connexion en cours...");
+
+  try {
+    const resultat = await appelerGestionIdentite(
+      'connexion', pseudo, motDePasse, null
+    );
+
+    const sessionActive = await appliquerSessionIdentite(resultat, pseudo);
+
+    if (!sessionActive) {
+      throw new Error("La connexion n'a pas fourni de session. Réessaie.");
+    }
+
+    afficherMessageIdentite("Connexion réussie.");
+    entrerDansLeChat();
+
+  } catch (error) {
+    afficherMessageIdentite(error.message);
+  }
+}
+
+function afficherRecuperation() {
+  document.getElementById('zone-recuperation').hidden = false;
+  document.getElementById('zone-cle-recuperation').hidden = true;
+  afficherMessageIdentite("Entre ton pseudo, ta clé de récupération et ton nouveau mot de passe.");
+}
+
+async function recupererCompte() {
+  const pseudo = document.getElementById('identite-pseudo').value.trim();
+  const cle = document.getElementById('identite-cle').value.trim();
+  const nouveauMotDePasse =
+    document.getElementById('identite-nouveau-motdepasse').value;
+
+  if (!pseudo || !cle || nouveauMotDePasse.length < 6) {
+    afficherMessageIdentite("Vérifie ton pseudo, ta clé et ton nouveau mot de passe.");
+    return;
+  }
+
+  afficherMessageIdentite("Récupération du compte en cours...");
+
+  try {
+    const resultat = await appelerGestionIdentite(
+      'recuperer', pseudo, nouveauMotDePasse, cle
+    );
+
+    const sessionActive = await appliquerSessionIdentite(resultat, pseudo);
+
+    if (!resultat.cleRecuperation) {
+      throw new Error("La récupération a réussi, mais la nouvelle clé n'a pas été reçue. Contacte le support.");
+    }
+
+    afficherMessageIdentite(
+      sessionActive
+        ? "Ton compte est récupéré. Conserve ta nouvelle clé."
+        : "Ton compte est récupéré. Conserve ta nouvelle clé, puis connecte-toi."
+    );
+
+    afficherCleRecuperation(resultat.cleRecuperation, sessionActive);
+
+  } catch (error) {
+    afficherMessageIdentite(error.message);
+  }
+}
+
+async function copierCleRecuperation() {
+  if (!cleRecuperationCourante) return;
+
+  try {
+    await navigator.clipboard.writeText(cleRecuperationCourante);
+    afficherMessageIdentite("Clé copiée. Conserve-la dans un endroit sûr.");
+  } catch (error) {
+    afficherMessageIdentite("La copie automatique est impossible. Sélectionne la clé et copie-la manuellement.");
+  }
+}
+
+function retourConnexionApresCle() {
+  document.getElementById('zone-cle-recuperation').hidden = true;
+  document.getElementById('identite-motdepasse').value = '';
+  document.getElementById('identite-message').textContent =
+    "Connecte-toi maintenant avec ton pseudo et ton mot de passe.";
+}
+
+function entrerDansLeChat() {
+  document.getElementById('ecran-identite').classList.remove('visible');
+  document.getElementById('ecran-intro').classList.remove('visible');
+  document.getElementById('chat').classList.add('visible');
+
+  setTimeout(function() {
+    window.scrollTo(0, 1);
+    document.body.style.height = window.innerHeight + 'px';
+  }, 100);
+
+  setTimeout(demarrer, 1000);
 }
 
 async function enregistrerChoixCarte(carte, choix, themeCarte) {
@@ -570,14 +769,22 @@ document.getElementById('accueil').addEventListener('click', function() {
 
 function demarrerApp() {
   document.getElementById('ecran-intro').classList.remove('visible');
-  document.getElementById('chat').classList.add('visible');
+  document.getElementById('ecran-identite').classList.add('visible');
 
-  setTimeout(function() {
-    window.scrollTo(0, 1);
-    document.body.style.height = window.innerHeight + 'px';
-  }, 100);
+  preparerClientSupabase();
 
-  setTimeout(demarrer, 1000);
+  supabaseClient.auth.getSession().then(({ data, error }) => {
+    if (error) {
+      console.error("Erreur de session :", error);
+    }
+
+    if (data && data.session) {
+      document.getElementById('identite-message').textContent =
+        "Tu as déjà une session ouverte. Entre ton mot de passe pour te reconnecter si nécessaire.";
+    }
+  }).catch(error => {
+    console.error("Erreur de session :", error);
+  });
 }
 
 document.getElementById('zone-logo').addEventListener('click', function(e) {

@@ -134,6 +134,57 @@
   <button class="btn-commencer" onclick="demarrerApp()">Commencer</button>
 </div>
 
+
+<div id="ecran-identite">
+  <h2>Ton espace personnel</h2>
+  <p>Ton pseudo est ta seule identité. Aucun nom ni adresse e-mail ne sont demandés.</p>
+
+  <div class="identite-champ">
+    <label for="identite-pseudo">Ton pseudo</label>
+    <input id="identite-pseudo" type="text" minlength="3" maxlength="32"
+      autocomplete="username" placeholder="Choisis ton pseudo">
+  </div>
+
+  <div class="identite-champ">
+    <label for="identite-motdepasse">Ton mot de passe</label>
+    <input id="identite-motdepasse" type="password"
+      autocomplete="current-password" placeholder="6 caractères minimum">
+  </div>
+
+  <button class="btn-identite" onclick="creerCompte()">Créer mon compte</button>
+  <button class="btn-identite secondaire" onclick="connecterCompte()">Me connecter</button>
+
+  <button class="btn-recuperation" onclick="afficherRecuperation()">
+    J'ai perdu mon accès
+  </button>
+
+  <div id="zone-recuperation" hidden>
+    <div class="identite-champ">
+      <label for="identite-cle">Ta clé de récupération</label>
+      <input id="identite-cle" type="text" autocomplete="off"
+        placeholder="Entre ta clé">
+    </div>
+
+    <div class="identite-champ">
+      <label for="identite-nouveau-motdepasse">Nouveau mot de passe</label>
+      <input id="identite-nouveau-motdepasse" type="password"
+        autocomplete="new-password" placeholder="6 caractères minimum">
+    </div>
+
+    <button class="btn-identite" onclick="recupererCompte()">Récupérer mon compte</button>
+  </div>
+
+  <div id="identite-message" role="status"></div>
+
+  <div id="zone-cle-recuperation" hidden>
+    <h3>Ta clé de récupération</h3>
+    <p>Conserve-la précieusement. Elle sera nécessaire si tu perds ton accès.</p>
+    <div id="cle-recuperation-affichee"></div>
+    <button class="btn-identite" onclick="copierCleRecuperation()">Copier ma clé</button>
+    <button class="btn-identite secondaire" onclick="entrerDansLeChat()">J'ai conservé ma clé, continuer</button>
+  </div>
+</div>
+
 <div id="chat">
   <div id="zone-logo">3</div>
 

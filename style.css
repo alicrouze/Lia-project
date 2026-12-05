@@ -273,3 +273,122 @@ body { min-height: 100dvh; }
   #ecran-intro p { font-size: 13px; }
 }
 #bulles * { pointer-events: none !important; }
+
+/* ÉCRAN IDENTITÉ */
+#ecran-identite {
+  position: fixed;
+  inset: 0;
+  z-index: 9997;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  overflow-y: auto;
+  padding: calc(35px + env(safe-area-inset-top)) 22px calc(25px + env(safe-area-inset-bottom));
+  background: rgba(10, 15, 30, 0.98);
+  color: white;
+  text-align: center;
+}
+
+#ecran-identite.visible {
+  display: flex;
+}
+
+#ecran-identite h2,
+#ecran-identite h3 {
+  color: #d4a960;
+  font-family: Baskerville, serif;
+  margin-bottom: 15px;
+}
+
+#ecran-identite p {
+  max-width: 380px;
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 18px;
+  color: rgba(255,255,255,0.85);
+}
+
+.identite-champ {
+  width: 100%;
+  max-width: 330px;
+  margin-bottom: 14px;
+  text-align: left;
+}
+
+.identite-champ label {
+  display: block;
+  color: #d4a960;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.identite-champ input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #d4a960;
+  border-radius: 9px;
+  background: rgba(40,50,80,0.8);
+  color: white;
+  font-size: 16px;
+}
+
+.btn-identite {
+  width: 100%;
+  max-width: 330px;
+  padding: 13px;
+  margin: 6px 0;
+  border: 0;
+  border-radius: 25px;
+  background: linear-gradient(135deg, #d4a960, #9d7740);
+  color: #101525;
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.btn-identite.secondaire {
+  background: rgba(40,50,80,0.9);
+  border: 1px solid #d4a960;
+  color: white;
+}
+
+.btn-recuperation {
+  margin: 15px 0;
+  padding: 10px;
+  border: 0;
+  background: transparent;
+  color: #d4a960;
+  font-size: 14px;
+}
+
+#identite-message {
+  max-width: 330px;
+  margin: 12px 0;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+#zone-recuperation,
+#zone-cle-recuperation {
+  width: 100%;
+  max-width: 330px;
+  margin-top: 15px;
+}
+
+#zone-cle-recuperation {
+  padding: 18px 12px;
+  border: 1px solid #d4a960;
+  border-radius: 12px;
+  background: rgba(40,50,80,0.5);
+}
+
+#cle-recuperation-affichee {
+  padding: 12px;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+  color: #d4a960;
+  background: rgba(0,0,0,0.35);
+  border-radius: 8px;
+  user-select: text;
+}
