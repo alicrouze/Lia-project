@@ -485,7 +485,8 @@ async function envoyer() {
       const indicateur = document.getElementById('theme-courant');
       if (indicateur) indicateur.textContent = theme.titre;
 
-      ajouterBulle(question, 'lia');
+      bulleLia.style.whiteSpace = 'pre-line';
+      bulleLia.textContent = reaction + (reaction ? "\n\n" : "") + question;
       questionIndex++;
       compteurQuestions++;
     } else {
@@ -494,7 +495,7 @@ async function envoyer() {
         "Merci pour ta sincérité. Nous avons parcouru les 16 thèmes et les 80 questions. Tes réponses vont permettre de mieux comprendre ta personnalité et tes attentes.";
     }
 
-    historique.push({ role: 'assistant', content: reaction });
+    historique.push({ role: 'assistant', content: bulleLia.textContent });
 
   } catch (e) {
     console.error(e);
