@@ -626,7 +626,7 @@ function choisirPeche(peche) {
 
   carteSwipe.style.transition = "all 0.4s ease";
   carteSwipe.style.background = "rgba(212, 169, 96, 0.5)";
-  carteSwipe.style.transform = "scale(1.05)";
+  carteSwipe.style.transform = "translate(-50%, -50%) scale(1.05)";
   carteSwipe.style.opacity = "0";
   setTimeout(passerCarteSuivante, 400);
 }
@@ -665,10 +665,11 @@ async function passerCarteSuivante() {
     setTimeout(afficherCarte, 500);
   } catch (error) {
     console.error("Erreur d'enregistrement de la carte :", error);
+    console.error("Code :", error.code, "| Message :", error.message, "| Détails :", error.details, "| Indication :", error.hint);
     reponseEnCours = false;
-    alert("Ta réponse n'a pas pu être enregistrée. Réessaie.");
+    alert("Erreur d'enregistrement : " + (error.message || String(error)) + (error.code ? "\\nCode : " + error.code : ""));
     carteSwipe.style.opacity = "1";
-    carteSwipe.style.transform = "scale(1)";
+    carteSwipe.style.transform = "translate(-50%, -50%)";
   }
 }
 function demanderNom() {
