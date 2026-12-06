@@ -700,6 +700,25 @@ async function envoyer() {
       await afficherCartes();
     }
 
+    // Photo avant la réponse de 3
+    if (questionIndex < 80) {
+      const indexThemeImage = Math.floor(questionIndex / 5);
+      const indexQuestionImage = questionIndex % 5;
+
+      if (indexThemeImage < 7) {
+        const images = imagesThemes["Thème " + (indexThemeImage + 1)];
+        let indexImage = -1;
+
+        if (indexQuestionImage === 0 && indexThemeImage > 0) indexImage = 0;
+        else if (indexQuestionImage === 2) indexImage = 1;
+        else if (indexQuestionImage === 4) indexImage = 2;
+
+        if (images && indexImage >= 0 && images[indexImage]) {
+          await afficherImagePleinEcran(images[indexImage]);
+        }
+      }
+    }
+
     const bulleLia = ajouterBulle('', 'lia');
     bulleLia.innerHTML = '<span class="chiffre" style="animation-delay: 0s">3</span> <span class="chiffre" style="animation-delay: 0.2s">3</span> <span class="chiffre" style="animation-delay: 0.4s">3</span>';
 
@@ -746,19 +765,6 @@ async function envoyer() {
       const indexQuestion = questionIndex % 5;
       const theme = banqueQuestions[indexTheme];
       const question = theme.questions[indexQuestion];
-
-      if (indexTheme < 7) {
-        const images = imagesThemes["Thème " + (indexTheme + 1)];
-        let indexImage = -1;
-
-        if (indexQuestion === 0 && indexTheme > 0) indexImage = 0;
-        else if (indexQuestion === 2) indexImage = 1;
-        else if (indexQuestion === 4) indexImage = 2;
-
-        if (images && indexImage >= 0 && images[indexImage]) {
-          await afficherImagePleinEcran(images[indexImage]);
-        }
-      }
 
       currentTheme = "Thème " + (indexTheme + 1);
 
