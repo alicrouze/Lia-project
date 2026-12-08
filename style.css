@@ -13,8 +13,8 @@ body { min-height: 100dvh; }
 /* HALO BLANC DE LA LANTERNE */
 #halo-lanterne {
   position: absolute;
-  bottom: calc(8% - 8px);
-  left: calc(7% - 23px);
+  bottom: calc(8% + 2px);
+  left: calc(7% - 13px);
   width: 38px;
   height: 38px;
   border-radius: 50%;
