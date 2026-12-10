@@ -10,6 +10,53 @@ body { min-height: 100dvh; }
 #accueil { position: fixed; inset: 0; width: 100vw; height: 100dvh; background: url(images/ecran-accueil.jpg) center/cover no-repeat; z-index: 9999; transition: opacity 2s ease; cursor: pointer; }
 #accueil.hidden { opacity: 0; pointer-events: none; }
 
+/* TEXTES DE L'ECRAN D'ACCUEIL */
+#accueil-textes {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 12% 8%;
+  color: #fff;
+  pointer-events: none;
+  z-index: 2;
+}
+
+#accueil-textes p {
+  margin: 5px 0;
+  font-family: Baskerville, Georgia, serif;
+  font-size: clamp(16px, 4.5vw, 21px);
+  line-height: 1.35;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.9);
+}
+
+#accueil-textes #accueil-accroche {
+  color: #d4a960;
+  font-size: clamp(19px, 5.2vw, 25px);
+  margin-bottom: 24px;
+}
+
+#accueil-textes #accueil-phrase {
+  margin-bottom: 12px;
+}
+
+#accueil-commencer {
+  pointer-events: auto;
+  margin-top: 25px;
+  padding: 12px 32px;
+  border: 1px solid #d4a960;
+  border-radius: 25px;
+  background: rgba(25, 35, 65, 0.72);
+  color: #fff;
+  font-family: Baskerville, Georgia, serif;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+
 /* HALO BLANC DE LA LANTERNE */
 #halo-lanterne {
   position: absolute;

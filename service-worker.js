@@ -1,10 +1,11 @@
-const CACHE_NAME = "3-application-v4";
+const CACHE_NAME = "3-application-v5";
 
 const FICHIERS = [
   "./",
   "./index.html",
   "./style.css",
   "./script.js",
+  "./donnees/langues/fr.json",
   "./manifest.json",
   "./logo.png",
   "./icon-192.png",

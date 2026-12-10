@@ -879,6 +879,27 @@ async function demarrer() {
   }
 }
 
+async function chargerLangueAccueil() {
+  try {
+    const reponse = await fetch("./donnees/langues/fr.json");
+    if (!reponse.ok) throw new Error("Fichier de langue introuvable");
+
+    const langue = await reponse.json();
+
+    document.querySelectorAll("#accueil [data-i18n]").forEach(element => {
+      const cle = element.dataset.i18n;
+      const texte = langue.accueil[cle];
+      if (typeof texte === "string") {
+        element.textContent = texte;
+      }
+    });
+  } catch (erreur) {
+    console.error("Chargement de la langue :", erreur);
+  }
+}
+
+chargerLangueAccueil();
+
 document.getElementById('accueil').addEventListener('click', function() {
   this.classList.add('hidden');
   document.getElementById('ecran-intro').classList.add('visible');
