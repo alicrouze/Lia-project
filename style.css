@@ -442,3 +442,81 @@ body { min-height: 100dvh; }
 
 /* Masquer les textes integres dans la photo d accueil */
 #accueil-textes { display: none !important; }
+
+/* MON MIROIR */
+#panneau-contenu .miroir-legende {
+  color: rgba(255,255,255,0.55);
+  font-size: 13px;
+  line-height: 1.5;
+}
+#panneau-contenu .miroir-section-titre {
+  color: #d4a960;
+  font-family: Baskerville, serif;
+  font-size: 20px;
+  margin: 30px 0 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(212,169,96,0.3);
+}
+.miroir-ligne {
+  margin: 0 0 17px;
+}
+.miroir-ligne-entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  margin-bottom: 7px;
+}
+.miroir-ligne-entete strong {
+  color: #d4a960;
+  white-space: nowrap;
+}
+.miroir-piste {
+  width: 100%;
+  height: 9px;
+  background: rgba(255,255,255,0.10);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.miroir-remplissage {
+  height: 100%;
+  background: linear-gradient(90deg, #9b7540, #e0bd79);
+  border-radius: 20px;
+  transition: width 0.4s ease;
+}
+.miroir-ligne small {
+  display: block;
+  margin-top: 4px;
+  color: rgba(255,255,255,0.45);
+}
+.miroir-theme {
+  margin: 22px 0;
+  padding: 15px;
+  border: 1px solid rgba(212,169,96,0.22);
+  border-radius: 14px;
+  background: rgba(255,255,255,0.025);
+}
+.miroir-theme h4 {
+  color: #fff;
+  font-family: Baskerville, serif;
+  font-size: 17px;
+  margin: 0 0 16px;
+}
+.miroir-mini-titre {
+  color: #d4a960;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin: 12px 0;
+}
+.miroir-peche {
+  padding: 18px;
+  border: 1px solid rgba(212,169,96,0.45);
+  border-radius: 14px;
+  color: #d4a960;
+  text-align: center;
+  font-family: Baskerville, serif;
+  font-size: 22px;
+  background: rgba(212,169,96,0.07);
+}
