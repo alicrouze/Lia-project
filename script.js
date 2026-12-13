@@ -34,6 +34,9 @@ Tu connais le sexe de l'utilisateur et ce qu'il recherche. Ne lui repose jamais 
 let historique = [];
 let compteurQuestions = 0;
 let nomUtilisateur = null;
+let sexeUserCourant = null;
+let sexeChercheCourant = null;
+let modePreferencesCompte = null;
 let currentTheme = "Thème 1";
 let currentCardTheme = "Thème 1";
 let banqueQuestions = [];
@@ -88,14 +91,8 @@ async function initialiserSupabase() {
   }
 
   nomUtilisateur = profil.pseudo;
-
-  if (profil.sexe_user) {
-    document.getElementById('sexe-user').value = profil.sexe_user;
-  }
-
-  if (profil.sexe_cherche) {
-    document.getElementById('sexe-cherche').value = profil.sexe_cherche;
-  }
+  sexeUserCourant = profil.sexe_user || null;
+  sexeChercheCourant = profil.sexe_cherche || null;
 }
 
 async function appelerGestionIdentite(action, pseudo, motDePasse, cleRecuperation, sexeUser = null, sexeCherche = null) {
@@ -194,6 +191,22 @@ async function creerCompte() {
     return;
   }
 
+  if (modePreferencesCompte !== 'creation') {
+    sexeUserCourant = null;
+    sexeChercheCourant = null;
+    afficherZonePreferences('creation');
+    afficherMessageIdentite("Choisis tes préférences avant de créer ton compte.");
+    return;
+  }
+
+  const sexeUser = document.getElementById('sexe-user').value;
+  const sexeCherche = document.getElementById('sexe-cherche').value;
+
+  if (!sexeUser || !sexeCherche) {
+    afficherMessageIdentite("Choisis les deux préférences avant de créer ton compte.");
+    return;
+  }
+
   afficherMessageIdentite("Création de ton compte...");
 
   try {
@@ -202,8 +215,8 @@ async function creerCompte() {
       pseudo,
       motDePasse,
       null,
-      document.getElementById('sexe-user').value,
-      document.getElementById('sexe-cherche').value
+      sexeUser,
+      sexeCherche
     );
 
     const sessionActive = await appliquerSessionIdentite(resultat, pseudo);
@@ -211,6 +224,11 @@ async function creerCompte() {
     if (!resultat.cleRecuperation) {
       throw new Error("Le compte est créé, mais la clé de récupération n'a pas été reçue. Ne ferme pas cette page et contacte le support.");
     }
+
+    sexeUserCourant = sexeUser;
+    sexeChercheCourant = sexeCherche;
+    modePreferencesCompte = null;
+    document.getElementById('zone-preferences').hidden = true;
 
     afficherMessageIdentite(
       sessionActive
@@ -224,7 +242,6 @@ async function creerCompte() {
     afficherMessageIdentite(error.message);
   }
 }
-
 async function connecterCompte() {
   const pseudo = document.getElementById('identite-pseudo').value.trim();
   const motDePasse = document.getElementById('identite-motdepasse').value;
@@ -255,7 +272,96 @@ async function connecterCompte() {
   }
 }
 
+async function chargerPreferencesProfil() {
+  preparerClientSupabase();
+
+  const { data: sessionData, error: sessionError } =
+    await supabaseClient.auth.getSession();
+
+  if (sessionError) throw sessionError;
+
+  if (!sessionData.session) {
+    throw new Error("Tu dois te connecter pour continuer.");
+  }
+
+  utilisateurId = sessionData.session.user.id;
+
+  const { data: profil, error } = await supabaseClient
+    .from('profils')
+    .select('sexe_user, sexe_cherche')
+    .eq('id', utilisateurId)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  if (!profil) {
+    throw new Error("Ton profil est introuvable.");
+  }
+
+  sexeUserCourant = profil.sexe_user || null;
+  sexeChercheCourant = profil.sexe_cherche || null;
+
+  return Boolean(sexeUserCourant && sexeChercheCourant);
+}
+
+function afficherZonePreferences(mode) {
+  modePreferencesCompte = mode;
+
+  const zone = document.getElementById('zone-preferences');
+  const choixUser = document.getElementById('sexe-user');
+  const choixCherche = document.getElementById('sexe-cherche');
+
+  choixUser.value = mode === 'creation' ? '' : (sexeUserCourant || '');
+  choixCherche.value = mode === 'creation' ? '' : (sexeChercheCourant || '');
+
+  zone.hidden = false;
+}
+
+async function validerPreferencesCompte() {
+  if (modePreferencesCompte === 'creation') {
+    await creerCompte();
+    return;
+  }
+
+  if (modePreferencesCompte !== 'ancien') return;
+
+  const sexeUser = document.getElementById('sexe-user').value;
+  const sexeCherche = document.getElementById('sexe-cherche').value;
+
+  if (!sexeUser || !sexeCherche) {
+    afficherMessageIdentite("Choisis les deux préférences avant de continuer.");
+    return;
+  }
+
+  afficherMessageIdentite("Enregistrement de tes préférences...");
+
+  try {
+    const { error } = await supabaseClient
+      .from('profils')
+      .update({
+        sexe_user: sexeUser,
+        sexe_cherche: sexeCherche
+      })
+      .eq('id', utilisateurId);
+
+    if (error) throw error;
+
+    sexeUserCourant = sexeUser;
+    sexeChercheCourant = sexeCherche;
+    modePreferencesCompte = null;
+    document.getElementById('zone-preferences').hidden = true;
+
+    afficherMessageIdentite("Tes préférences sont enregistrées.");
+    await entrerDansLeChat(false);
+
+  } catch (error) {
+    afficherMessageIdentite("Impossible d'enregistrer tes préférences : " + error.message);
+  }
+}
+
 function afficherRecuperation() {
+  document.getElementById('zone-preferences').hidden = true;
+  modePreferencesCompte = null;
   document.getElementById('zone-recuperation').hidden = false;
   document.getElementById('zone-cle-recuperation').hidden = true;
   afficherMessageIdentite("Entre ton pseudo, ta clé de récupération et ton nouveau mot de passe.");
@@ -316,19 +422,34 @@ function retourConnexionApresCle() {
     "Connecte-toi maintenant avec ton pseudo et ton mot de passe.";
 }
 
-function entrerDansLeChat() {
-  document.getElementById('ecran-identite').classList.remove('visible');
-  document.getElementById('ecran-intro').classList.remove('visible');
-  document.getElementById('chat').classList.add('visible');
+async function entrerDansLeChat(verifierPreferences = true) {
+  try {
+    if (verifierPreferences) {
+      const preferencesCompletes = await chargerPreferencesProfil();
 
-  setTimeout(function() {
-    window.scrollTo(0, 1);
-    document.body.style.height = window.innerHeight + 'px';
-  }, 100);
+      if (!preferencesCompletes) {
+        afficherZonePreferences('ancien');
+        afficherMessageIdentite("Avant de continuer, complète tes préférences. Elles seront conservées pour tes prochaines connexions.");
+        return;
+      }
+    }
 
-  setTimeout(demarrer, 1000);
+    document.getElementById('zone-preferences').hidden = true;
+    document.getElementById('ecran-identite').classList.remove('visible');
+    document.getElementById('ecran-intro').classList.remove('visible');
+    document.getElementById('chat').classList.add('visible');
+
+    setTimeout(function() {
+      window.scrollTo(0, 1);
+      document.body.style.height = window.innerHeight + 'px';
+    }, 100);
+
+    setTimeout(demarrer, 1000);
+
+  } catch (error) {
+    afficherMessageIdentite(error.message || "Impossible de vérifier tes préférences.");
+  }
 }
-
 async function enregistrerChoixCarte(carte, choix, themeCarte) {
   if (!supabaseClient || !utilisateurId) {
     throw new Error("Session utilisateur indisponible.");
@@ -853,10 +974,8 @@ async function demarrer() {
     return;
   }
 
-  var sexeUser = document.getElementById('sexe-user')
-    ? document.getElementById('sexe-user').value : "Non précisé";
-  var sexeCherche = document.getElementById('sexe-cherche')
-    ? document.getElementById('sexe-cherche').value : "Non précisé";
+  var sexeUser = sexeUserCourant || "Non précisé";
+  var sexeCherche = sexeChercheCourant || "Non précisé";
 
   historique = [
     { role: 'system', content: LIA_PERSONA },
