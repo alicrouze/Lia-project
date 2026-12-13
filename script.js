@@ -77,19 +77,28 @@ async function initialiserSupabase() {
 
   const { data: profil, error: profilError } = await supabaseClient
     .from('profils')
-    .select('pseudo')
+    .select('pseudo, sexe_user, sexe_cherche')
     .eq('id', utilisateurId)
     .maybeSingle();
 
   if (profilError) throw profilError;
+
   if (!profil || !profil.pseudo) {
     throw new Error("Ton profil est introuvable.");
   }
 
   nomUtilisateur = profil.pseudo;
+
+  if (profil.sexe_user) {
+    document.getElementById('sexe-user').value = profil.sexe_user;
+  }
+
+  if (profil.sexe_cherche) {
+    document.getElementById('sexe-cherche').value = profil.sexe_cherche;
+  }
 }
 
-async function appelerGestionIdentite(action, pseudo, motDePasse, cleRecuperation) {
+async function appelerGestionIdentite(action, pseudo, motDePasse, cleRecuperation, sexeUser = null, sexeCherche = null) {
   const reponse = await fetch(
     'https://bgtnraqwaxzeapdrheio.supabase.co/functions/v1/gestion-identite-',
     {
@@ -102,7 +111,9 @@ async function appelerGestionIdentite(action, pseudo, motDePasse, cleRecuperatio
         action: action,
         pseudo: pseudo,
         motDePasse: motDePasse,
-        cleRecuperation: cleRecuperation
+        cleRecuperation: cleRecuperation,
+        sexe_user: sexeUser,
+        sexe_cherche: sexeCherche
       })
     }
   );
@@ -187,7 +198,12 @@ async function creerCompte() {
 
   try {
     const resultat = await appelerGestionIdentite(
-      'creer', pseudo, motDePasse, null
+      'creer',
+      pseudo,
+      motDePasse,
+      null,
+      document.getElementById('sexe-user').value,
+      document.getElementById('sexe-cherche').value
     );
 
     const sessionActive = await appliquerSessionIdentite(resultat, pseudo);
