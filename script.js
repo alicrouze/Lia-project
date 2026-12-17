@@ -1155,7 +1155,18 @@ async function envoyer() {
         (reaction ? "\n\n" : "") +
         "Merci pour ta sincérité. Nous avons parcouru les 16 thèmes et les 80 questions. Tes réponses vont permettre de mieux comprendre ta personnalité et tes attentes.";
 
-      ouvrirMatchApresReponse = parcoursComplet;
+      // Vérification finale directement auprès de Supabase
+      const { data: profilFinal, error: erreurProfilFinal } =
+        await supabaseClient
+          .from('profils')
+          .select('parcours_termine')
+          .eq('id', utilisateurId)
+          .maybeSingle();
+
+      if (erreurProfilFinal) throw erreurProfilFinal;
+
+      ouvrirMatchApresReponse =
+        Boolean(profilFinal && profilFinal.parcours_termine === true);
     }
 
     historique.push({ role: 'assistant', content: bulleLia.textContent });
