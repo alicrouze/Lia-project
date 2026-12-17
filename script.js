@@ -31,6 +31,10 @@ INTERDICTIONS : Pas d'astérisques, pas de listes, pas de numéros. Ne révèle 
 Tu connais le sexe de l'utilisateur et ce qu'il recherche. Ne lui repose jamais ces questions.`;
 
 
+let profilMajeurConfirme = false;
+let ageApproxCourant = null;
+let ecartAgeMaxCourant = null;
+
 let historique = [];
 let compteurQuestions = 0;
 let nomUtilisateur = null;
@@ -80,7 +84,7 @@ async function initialiserSupabase() {
 
   const { data: profil, error: profilError } = await supabaseClient
     .from('profils')
-    .select('pseudo, sexe_user, sexe_cherche')
+    .select('pseudo, sexe_user, sexe_cherche, parcours_termine, majeur_confirme, majeur_confirme_date, age_approx')
     .eq('id', utilisateurId)
     .maybeSingle();
 
@@ -90,32 +94,83 @@ async function initialiserSupabase() {
     throw new Error("Ton profil est introuvable.");
   }
 
+  const ageProfil = Number(profil.age_approx);
+
+  if (
+    profil.majeur_confirme !== true ||
+    !profil.majeur_confirme_date ||
+    !Number.isInteger(ageProfil) ||
+    ageProfil < 18 ||
+    ageProfil > 99
+  ) {
+    throw new Error(
+      "Confirme ta majorité et renseigne ton âge avant de commencer."
+    );
+  }
+
   nomUtilisateur = profil.pseudo;
   sexeUserCourant = profil.sexe_user || null;
   sexeChercheCourant = profil.sexe_cherche || null;
 }
 
-async function appelerGestionIdentite(action, pseudo, motDePasse, cleRecuperation, sexeUser = null, sexeCherche = null) {
+async function appelerGestionIdentite(
+  action,
+  pseudo,
+  motDePasse,
+  cleRecuperation,
+  sexeUser = null,
+  sexeCherche = null,
+  donneesSupplementaires = {}
+) {
+  const actionsAuthentifiees = [
+    "confirmer_majorite_age",
+    "consentement_ia",
+    "terminer_parcours",
+    "comparer_match"
+  ];
+
+  const headers = {
+    "Content-Type": "application/json",
+    "apikey": SUPABASE_ANON_KEY
+  };
+
+  if (actionsAuthentifiees.includes(action)) {
+    preparerClientSupabase();
+
+    const { data, error } = await supabaseClient.auth.getSession();
+
+    if (error) throw error;
+
+    const session = data.session;
+
+    if (!session || !session.access_token) {
+      throw new Error("Tu dois être connecté pour effectuer cette action.");
+    }
+
+    headers.Authorization = `Bearer ${session.access_token}`;
+  }
+
+  const corps = {
+    action: action,
+    pseudo: pseudo,
+    motDePasse: motDePasse,
+    cleRecuperation: cleRecuperation,
+    sexe_user: sexeUser,
+    sexe_cherche: sexeCherche,
+    ...donneesSupplementaires
+  };
+
   const reponse = await fetch(
-    'https://bgtnraqwaxzeapdrheio.supabase.co/functions/v1/gestion-identite-',
+    "https://bgtnraqwaxzeapdrheio.supabase.co/functions/v1/gestion-identite-",
     {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'apikey': SUPABASE_ANON_KEY
-      },
-      body: JSON.stringify({
-        action: action,
-        pseudo: pseudo,
-        motDePasse: motDePasse,
-        cleRecuperation: cleRecuperation,
-        sexe_user: sexeUser,
-        sexe_cherche: sexeCherche
-      })
+      method: "POST",
+      headers: headers,
+      body: JSON.stringify(corps)
     }
   );
 
   let resultat;
+
   try {
     resultat = await reponse.json();
   } catch {
@@ -128,7 +183,6 @@ async function appelerGestionIdentite(action, pseudo, motDePasse, cleRecuperatio
 
   return resultat;
 }
-
 async function appliquerSessionIdentite(resultat, pseudo) {
   preparerClientSupabase();
 
@@ -288,7 +342,7 @@ async function chargerPreferencesProfil() {
 
   const { data: profil, error } = await supabaseClient
     .from('profils')
-    .select('sexe_user, sexe_cherche')
+    .select('sexe_user, sexe_cherche, majeur_confirme, majeur_confirme_date, age_approx, ecart_age_max')
     .eq('id', utilisateurId)
     .maybeSingle();
 
@@ -300,6 +354,16 @@ async function chargerPreferencesProfil() {
 
   sexeUserCourant = profil.sexe_user || null;
   sexeChercheCourant = profil.sexe_cherche || null;
+
+  profilMajeurConfirme =
+    profil.majeur_confirme === true &&
+    Boolean(profil.majeur_confirme_date);
+
+  ageApproxCourant =
+    profil.age_approx === null ? null : Number(profil.age_approx);
+
+  ecartAgeMaxCourant =
+    profil.ecart_age_max === null ? null : Number(profil.ecart_age_max);
 
   return Boolean(sexeUserCourant && sexeChercheCourant);
 }
@@ -422,17 +486,119 @@ function retourConnexionApresCle() {
     "Connecte-toi maintenant avec ton pseudo et ton mot de passe.";
 }
 
+async function confirmerMajoriteEtAge() {
+  if (
+    profilMajeurConfirme === true &&
+    Number.isInteger(ageApproxCourant) &&
+    ageApproxCourant >= 18 &&
+    ageApproxCourant <= 99
+  ) {
+    return true;
+  }
+
+  const confirme = window.confirm(
+    "L’application 3 est réservée aux personnes âgées de 18 ans ou plus. Confirme-tu être majeur(e) ?"
+  );
+
+  if (!confirme) {
+    afficherMessageIdentite("Tu dois être majeur(e) pour utiliser 3.");
+    return false;
+  }
+
+  const saisieAge = window.prompt(
+    "Quel est ton âge approximatif en années ? (18 à 99). Aucune date de naissance n’est demandée.",
+    ageApproxCourant ? String(ageApproxCourant) : ""
+  );
+
+  if (saisieAge === null) return false;
+
+  const age = Number(String(saisieAge).trim());
+
+  if (!Number.isInteger(age) || age < 18 || age > 99) {
+    afficherMessageIdentite("Indique un âge compris entre 18 et 99 ans.");
+    return false;
+  }
+
+  const saisieEcart = window.prompt(
+    "Quel écart d’âge maximum souhaites-tu pour ton Match ? Écris 5, 10, 15 ou sans préférence.",
+    ecartAgeMaxCourant === null
+      ? "sans préférence"
+      : String(ecartAgeMaxCourant)
+  );
+
+  if (saisieEcart === null) return false;
+
+  const valeurEcart = String(saisieEcart).trim().toLowerCase();
+  let ecart = null;
+
+  if (
+    valeurEcart !== "" &&
+    valeurEcart !== "sans préférence" &&
+    valeurEcart !== "sans preference"
+  ) {
+    ecart = Number(valeurEcart);
+
+    if (![5, 10, 15].includes(ecart)) {
+      afficherMessageIdentite(
+        "Choisis 5, 10, 15 ou sans préférence."
+      );
+      return false;
+    }
+  }
+
+  afficherMessageIdentite(
+    "Enregistrement de ta confirmation de majorité..."
+  );
+
+  const resultat = await appelerGestionIdentite(
+    "confirmer_majorite_age",
+    null,
+    null,
+    null,
+    null,
+    null,
+    {
+      majeur_confirme: true,
+      age_approx: age,
+      ecart_age_max: ecart
+    }
+  );
+
+  const ecartEnregistre =
+    resultat.ecart_age_max === null
+      ? null
+      : Number(resultat.ecart_age_max);
+
+  if (
+    resultat.majeur_confirme !== true ||
+    Number(resultat.age_approx) !== age ||
+    ecartEnregistre !== ecart
+  ) {
+    throw new Error(
+      "Le serveur n’a pas confirmé l’enregistrement de tes informations."
+    );
+  }
+
+  profilMajeurConfirme = true;
+  ageApproxCourant = Number(resultat.age_approx);
+  ecartAgeMaxCourant = ecartEnregistre;
+
+  return true;
+}
+
 async function entrerDansLeChat(verifierPreferences = true) {
   try {
-    if (verifierPreferences) {
-      const preferencesCompletes = await chargerPreferencesProfil();
+    const preferencesCompletes = await chargerPreferencesProfil();
 
-      if (!preferencesCompletes) {
-        afficherZonePreferences('ancien');
-        afficherMessageIdentite("Avant de continuer, complète tes préférences. Elles seront conservées pour tes prochaines connexions.");
-        return;
-      }
+    if (verifierPreferences && !preferencesCompletes) {
+      afficherZonePreferences('ancien');
+      afficherMessageIdentite("Avant de continuer, complète tes préférences. Elles seront conservées pour tes prochaines connexions.");
+      return;
     }
+
+    const majoriteConfirmee = await confirmerMajoriteEtAge();
+
+    if (!majoriteConfirmee) return;
 
     document.getElementById('zone-preferences').hidden = true;
     document.getElementById('ecran-identite').classList.remove('visible');
@@ -447,7 +613,9 @@ async function entrerDansLeChat(verifierPreferences = true) {
     setTimeout(demarrer, 1000);
 
   } catch (error) {
-    afficherMessageIdentite(error.message || "Impossible de vérifier tes préférences.");
+    afficherMessageIdentite(
+      error.message || "Impossible de vérifier tes préférences et ta majorité."
+    );
   }
 }
 async function enregistrerChoixCarte(carte, choix, themeCarte) {
@@ -826,6 +994,59 @@ function demanderNom() {
   return new Promise(function(resolve) { resolve(pseudo); });
 }
 
+async function verifierEtMarquerParcoursTermine() {
+  if (!supabaseClient || !utilisateurId) return false;
+
+  const { data: reponses, error: erreurReponses } = await supabaseClient
+    .from('reponses')
+    .select('numero_question')
+    .eq('profil_id', utilisateurId);
+
+  if (erreurReponses) throw erreurReponses;
+
+  const numerosRepondus = new Set(
+    (reponses || []).map(r => Number(r.numero_question))
+  );
+
+  for (let numero = 1; numero <= 80; numero++) {
+    if (!numerosRepondus.has(numero)) return false;
+  }
+
+  const { data: cartes, error: erreurCartes } = await supabaseClient
+    .from('reponses_cartes')
+    .select('theme, carte_titre')
+    .eq('profil_id', utilisateurId);
+
+  if (erreurCartes) throw erreurCartes;
+
+  const cartesEnregistrees = new Set(
+    (cartes || []).map(c => c.theme + '|' + c.carte_titre)
+  );
+
+  for (const [theme, liste] of Object.entries(BANQUE_CARTES)) {
+    for (const carte of liste) {
+      if (!cartesEnregistrees.has(theme + '|' + carte.titre)) {
+        return false;
+      }
+    }
+  }
+
+  const resultat = await appelerGestionIdentite(
+    "terminer_parcours",
+    null,
+    null,
+    null
+  );
+
+  if (!resultat || resultat.ok !== true) {
+    throw new Error(
+      "Le serveur n'a pas confirmé la fin du parcours."
+    );
+  }
+
+  return true;
+}
+
 async function envoyer() {
   if (sendBtn.disabled) return;
   const texte = input.value.trim();
@@ -922,6 +1143,12 @@ async function envoyer() {
       compteurQuestions++;
       await enregistrerProgression();
     } else {
+      const parcoursComplet = await verifierEtMarquerParcoursTermine();
+
+      if (!parcoursComplet) {
+        console.warn("Parcours non marqué comme terminé : certaines réponses ou cartes sont manquantes.");
+      }
+
       bulleLia.textContent = reaction +
         (reaction ? "\n\n" : "") +
         "Merci pour ta sincérité. Nous avons parcouru les 16 thèmes et les 80 questions. Tes réponses vont permettre de mieux comprendre ta personnalité et tes attentes.";
@@ -963,14 +1190,19 @@ async function chargerQuestions() {
 }
 
 async function demarrer() {
-  await chargerQuestions();
-
   try {
     await initialiserSupabase();
+    await chargerQuestions();
     await chargerProgression();
   } catch (error) {
     console.error("Erreur de chargement du profil ou de la progression :", error);
-    alert("Impossible de récupérer ta progression : " + (error.message || error));
+
+    document.getElementById('chat').classList.remove('visible');
+    document.getElementById('ecran-identite').classList.add('visible');
+
+    afficherMessageIdentite(
+      error.message || "Impossible de vérifier ton profil et ta progression."
+    );
     return;
   }
 
@@ -1068,6 +1300,116 @@ document.addEventListener('click', function() {
   document.getElementById('menu-deroulant').classList.remove('visible');
 });
 
+
+// ==========================================
+// CONSENTEMENT À L'ANALYSE IA DU MATCH
+// ==========================================
+
+const VERSION_INFORMATION_ANALYSE_IA = "2026-12-15-v1";
+
+async function afficherPanneauMatch() {
+  const contenu = document.getElementById('panneau-contenu');
+  contenu.innerHTML = "<h2>Débloquer mon Match</h2><p>Vérification de ton parcours...</p>";
+
+  try {
+    if (!supabaseClient || !utilisateurId) {
+      throw new Error("Connecte-toi à ton compte pour accéder au Match.");
+    }
+
+    const { data: profil, error } = await supabaseClient
+      .from('profils')
+      .select('parcours_termine, consentement_analyse_ia, consentement_analyse_ia_date, consentement_analyse_ia_version')
+      .eq('id', utilisateurId)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!profil || profil.parcours_termine !== true) {
+      contenu.innerHTML = `
+        <h2>Débloquer mon Match</h2>
+        <p>Ton parcours avec 3 doit être entièrement terminé avant de pouvoir rechercher ton Match.</p>
+      `;
+      return;
+    }
+
+    const decisionEnregistree =
+      Boolean(profil.consentement_analyse_ia_date) &&
+      Boolean(profil.consentement_analyse_ia_version);
+
+    if (!decisionEnregistree) {
+      contenu.innerHTML = `
+        <h2>Débloquer mon Match</h2>
+        <p>Pour calculer la compatibilité, 3 utilisera un service d'intelligence artificielle externe, Groq.</p>
+        <p>L'analyse pourra porter sur tes réponses jungiennes et intimes, y compris les réponses à caractère sexuel.</p>
+        <p>Les réponses seront préparées sans ton pseudo ni ton identifiant de compte. Attention : les informations personnelles que tu pourrais écrire dans tes réponses libres peuvent malgré tout permettre de t'identifier.</p>
+        <p>Ton accord est libre. Tu peux refuser ou changer d'avis plus tard dans cette rubrique. L'analyse ne sera effectuée que si les deux personnes concernées ont donné leur accord.</p>
+        <button onclick="choisirConsentementAnalyseIA(true)">J'accepte l'analyse IA</button>
+        <button onclick="choisirConsentementAnalyseIA(false)">Je refuse</button>
+      `;
+      return;
+    }
+
+    if (profil.consentement_analyse_ia === true) {
+      contenu.innerHTML = `
+        <h2>Débloquer mon Match</h2>
+        <p>Tu as accepté l'analyse de tes réponses par l'intelligence artificielle.</p>
+        <p>Ton accord est enregistré. L'analyse ne commencera que lorsque le système de compatibilité sera opérationnel et que l'autre personne aura également accepté.</p>
+        <button onclick="choisirConsentementAnalyseIA(false)">Retirer mon accord</button>
+      `;
+    } else {
+      contenu.innerHTML = `
+        <h2>Débloquer mon Match</h2>
+        <p>Tu as refusé l'analyse de tes réponses par l'intelligence artificielle. Aucune analyse ne sera effectuée avec tes réponses tant que tu n'auras pas accepté.</p>
+        <button onclick="choisirConsentementAnalyseIA(true)">Accepter l'analyse IA</button>
+      `;
+    }
+  } catch (error) {
+    console.error("Erreur de vérification du Match :", error);
+    contenu.innerHTML = `
+      <h2>Débloquer mon Match</h2>
+      <p>Impossible de vérifier ton parcours ou ton choix de consentement. Réessaie plus tard.</p>
+    `;
+  }
+}
+
+async function choisirConsentementAnalyseIA(accepte) {
+  const contenu = document.getElementById('panneau-contenu');
+
+  try {
+    if (!supabaseClient || !utilisateurId) {
+      throw new Error("Connecte-toi à ton compte.");
+    }
+
+    contenu.innerHTML = "<h2>Débloquer mon Match</h2><p>Enregistrement de ton choix...</p>";
+
+    await appelerGestionIdentite(
+      "consentement_ia",
+      null,
+      null,
+      null,
+      null,
+      null,
+      {
+        accepte: accepte,
+        version: VERSION_INFORMATION_ANALYSE_IA
+      }
+    );
+
+    await afficherPanneauMatch();
+
+  } catch (error) {
+    console.error("Erreur d'enregistrement du consentement IA :", error);
+
+    contenu.innerHTML = `
+      <h2>Débloquer mon Match</h2>
+      <p>Ton choix n'a pas pu être enregistré.</p>
+      <p id="erreur-consentement-match"></p>
+    `;
+    const zoneErreur = document.getElementById('erreur-consentement-match');
+    zoneErreur.textContent = error.message || "Vérifie ta connexion et réessaie.";
+  }
+}
+
 async function ouvrirPanneau(cle) {
   var titres = {
     miroir: "Mon Miroir",
@@ -1080,6 +1422,11 @@ async function ouvrirPanneau(cle) {
   var panneau = document.getElementById('panneau');
 
   panneau.classList.add('visible');
+
+  if (cle === 'match') {
+    await afficherPanneauMatch();
+    return;
+  }
 
   if (cle !== 'miroir') {
     var textes = {
