@@ -1058,6 +1058,8 @@ async function envoyer() {
   historique.push({ role: 'user', content: texte });
 
   try {
+    let ouvrirMatchApresReponse = false;
+
     if (questionIndex >= 1 && questionIndex <= 80) {
       await enregistrerReponseQuestion(questionIndex, texte);
     }
@@ -1152,9 +1154,15 @@ async function envoyer() {
       bulleLia.textContent = reaction +
         (reaction ? "\n\n" : "") +
         "Merci pour ta sincérité. Nous avons parcouru les 16 thèmes et les 80 questions. Tes réponses vont permettre de mieux comprendre ta personnalité et tes attentes.";
+
+      ouvrirMatchApresReponse = parcoursComplet;
     }
 
     historique.push({ role: 'assistant', content: bulleLia.textContent });
+
+    if (ouvrirMatchApresReponse) {
+      await ouvrirPanneau('match');
+    }
 
   } catch (e) {
     console.error(e);
@@ -1222,7 +1230,7 @@ async function demarrer() {
     if (e.key === 'Enter') envoyer();
   };
 
-  if (questionIndex > 0 && questionIndex <= 80) {
+  if (questionIndex > 0 && questionIndex < 80) {
     const indexTheme = Math.floor((questionIndex - 1) / 5);
     const indexQuestion = (questionIndex - 1) % 5;
     const theme = banqueQuestions[indexTheme];
