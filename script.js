@@ -45,6 +45,7 @@ let currentTheme = "Thème 1";
 let currentCardTheme = "Thème 1";
 let banqueQuestions = [];
 let questionIndex = 0;
+let parcoursTermine = false;
 let cartesFaites = false;
 let resolveCartes = null;
 
@@ -827,6 +828,15 @@ async function chargerProgression() {
     currentCardTheme = progression.theme_cartes || "Thème 1";
   }
 
+  const { data: profil, error: erreurProfil } = await supabaseClient
+    .from('profils')
+    .select('parcours_termine')
+    .eq('id', utilisateurId)
+    .maybeSingle();
+
+  if (erreurProfil) throw erreurProfil;
+  parcoursTermine = Boolean(profil && profil.parcours_termine === true);
+
   const { data: cartes, error: erreurCartes } = await supabaseClient
     .from('reponses_cartes')
     .select('theme, carte_titre')
@@ -1060,16 +1070,16 @@ async function envoyer() {
   try {
     let ouvrirMatchApresReponse = false;
 
-    if (questionIndex >= 1 && questionIndex <= 80) {
+    if (!parcoursTermine && questionIndex >= 1 && questionIndex <= 80) {
       await enregistrerReponseQuestion(questionIndex, texte);
     }
 
-    if (!cartesFaites) {
+    if (!parcoursTermine && !cartesFaites) {
       await afficherCartes();
     }
 
     // Photo avant la réponse de 3
-    if (questionIndex < 80) {
+    if (!parcoursTermine && questionIndex < 80) {
       const indexThemeImage = Math.floor(questionIndex / 5);
       const indexQuestionImage = questionIndex % 5;
 
@@ -1090,23 +1100,30 @@ async function envoyer() {
     const bulleLia = ajouterBulle('', 'lia');
     bulleLia.innerHTML = '<span class="chiffre" style="animation-delay: 0s">3</span> <span class="chiffre" style="animation-delay: 0.2s">3</span> <span class="chiffre" style="animation-delay: 0.4s">3</span>';
 
+    const debut = Date.now();
+    let reaction = '';
     let essais = 0;
+
     while (typeof puter === 'undefined' && essais < 50) {
       await new Promise(r => setTimeout(r, 100));
       essais++;
     }
 
     if (typeof puter === 'undefined') {
-      bulleLia.textContent = "Erreur : la bibliothèque 3 (Puter) n'a pas pu se charger.";
-      return;
-    }
+      console.error("La bibliothèque Puter n'est pas disponible.");
+      reaction = "Je rencontre un petit problème technique, mais ton message est bien reçu.";
+    } else {
+      try {
+        const reponse = await puter.ai.chat(historique, { model: 'gpt-4o-mini' });
+        reaction = reponse;
 
-    const debut = Date.now();
-    const reponse = await puter.ai.chat(historique, { model: 'gpt-4o-mini' });
-    let reaction = reponse;
-
-    if (typeof reponse === 'object' && reponse !== null && reponse.message) {
-      reaction = reponse.message.content || reponse.message;
+        if (typeof reponse === 'object' && reponse !== null && reponse.message) {
+          reaction = reponse.message.content || reponse.message;
+        }
+      } catch (erreurIA) {
+        console.error("Erreur de réponse de 3 (Puter) :", erreurIA);
+        reaction = "Je rencontre un petit problème technique. Ton parcours est néanmoins enregistré.";
+      }
     }
 
     if (typeof reaction !== 'string') reaction = String(reaction || '');
@@ -1115,7 +1132,7 @@ async function envoyer() {
     if (attente > 0) await new Promise(r => setTimeout(r, attente));
 
     // ALTERNANCE_CARTES_QUESTIONS : reprise sans sauter de thème
-    if (questionIndex > 0 && questionIndex % 10 === 0) {
+    if (!parcoursTermine && questionIndex > 0 && questionIndex % 10 === 0) {
       const numeroThemeAttendu = Math.min(7, Math.floor(questionIndex / 10) + 1);
       const numeroThemeActuel = Number(currentCardTheme.replace("Thème ", ""));
 
@@ -1128,23 +1145,24 @@ async function envoyer() {
 
     bulleLia.textContent = reaction;
 
-    if (questionIndex < 80) {
+    if (!parcoursTermine && questionIndex < 80) {
       const indexTheme = Math.floor(questionIndex / 5);
       const indexQuestion = questionIndex % 5;
       const theme = banqueQuestions[indexTheme];
       const question = theme.questions[indexQuestion];
 
       currentTheme = "Thème " + (indexTheme + 1);
-
       const indicateur = document.getElementById('theme-courant');
       if (indicateur) indicateur.textContent = theme.titre;
 
       bulleLia.style.whiteSpace = 'pre-line';
       bulleLia.textContent = reaction + (reaction ? "\n\n" : "") + question;
+
       questionIndex++;
       compteurQuestions++;
       await enregistrerProgression();
-    } else {
+
+    } else if (!parcoursTermine) {
       const parcoursComplet = await verifierEtMarquerParcoursTermine();
 
       if (!parcoursComplet) {
@@ -1155,7 +1173,6 @@ async function envoyer() {
         (reaction ? "\n\n" : "") +
         "Merci pour ta sincérité. Nous avons parcouru les 16 thèmes et les 80 questions. Tes réponses vont permettre de mieux comprendre ta personnalité et tes attentes.";
 
-      // Vérification finale directement auprès de Supabase
       const { data: profilFinal, error: erreurProfilFinal } =
         await supabaseClient
           .from('profils')
@@ -1167,7 +1184,12 @@ async function envoyer() {
 
       ouvrirMatchApresReponse =
         Boolean(profilFinal && profilFinal.parcours_termine === true);
+
+      parcoursTermine = ouvrirMatchApresReponse;
     }
+
+    // Après la fin du parcours, la discussion avec 3 reste libre.
+
 
     historique.push({ role: 'assistant', content: bulleLia.textContent });
 
@@ -1241,7 +1263,14 @@ async function demarrer() {
     if (e.key === 'Enter') envoyer();
   };
 
-  if (questionIndex > 0 && questionIndex < 80) {
+  if (parcoursTermine) {
+    ajouterBulle(
+      "Nous avons déjà parcouru les 16 thèmes et les 80 questions. Tes réponses sont bien conservées.",
+      'lia'
+    );
+    await ouvrirPanneau('match');
+
+  } else if (questionIndex > 0 && questionIndex <= 80) {
     const indexTheme = Math.floor((questionIndex - 1) / 5);
     const indexQuestion = (questionIndex - 1) % 5;
     const theme = banqueQuestions[indexTheme];
@@ -1252,16 +1281,23 @@ async function demarrer() {
     const indicateur = document.getElementById('theme-courant');
     if (indicateur) indicateur.textContent = theme.titre;
 
-    ajouterBulle("Nous reprenons là où nous nous étions arrêtés.\n\n" + question, 'lia');
+    ajouterBulle(
+      "Nous reprenons là où nous nous étions arrêtés.\n\n" + question,
+      'lia'
+    );
     historique.push({ role: 'assistant', content: question });
-  } else if (questionIndex >= 80) {
-    ajouterBulle("Nous avons déjà parcouru les 16 thèmes et les 80 questions. Tes réponses sont bien conservées.", 'lia');
+
   } else {
     await afficherImagePleinEcran(imagesThemes["Thème 1"][0]);
 
-    ajouterBulle("Bonjour, je suis 3.\n\n\"Sur une montre, ce ne sont pas les aiguilles qui indiquent le temps qui passe, mais l'usure du bracelet.\"\n\nEs-tu prêt(e) à commencer ?", 'lia');
-
-    historique.push({ role: 'assistant', content: "Bonjour, je suis 3. Es-tu prêt(e) à commencer ?" });
+    ajouterBulle(
+      "Bonjour, je suis 3.\n\n\"Sur une montre, ce ne sont pas les aiguilles qui indiquent le temps qui passe, mais l'usure du bracelet.\"\n\nEs-tu prêt(e) à commencer ?",
+      'lia'
+    );
+    historique.push({
+      role: 'assistant',
+      content: "Bonjour, je suis 3. Es-tu prêt(e) à commencer ?"
+    });
   }
 }
 
