@@ -49,6 +49,49 @@ let parcoursTermine = false;
 let cartesFaites = false;
 let resolveCartes = null;
 
+function actualiserIndicateurJours() {
+  const chat = document.getElementById('chat');
+  if (!chat) return;
+
+  let indicateur = document.getElementById('indicateur-jours');
+
+  if (!indicateur) {
+    indicateur = document.createElement('div');
+    indicateur.id = 'indicateur-jours';
+    indicateur.setAttribute('aria-hidden', 'true');
+
+    const rustine = document.createElement('span');
+    rustine.id = 'jour-rustine';
+
+    indicateur.appendChild(rustine);
+
+    for (let i = 1; i <= 3; i++) {
+      const point = document.createElement('span');
+      point.id = 'jour-point-' + i;
+      point.className = 'jour-point';
+      indicateur.appendChild(point);
+    }
+
+    chat.appendChild(indicateur);
+  }
+
+  let jour = 1;
+
+  if (parcoursTermine || questionIndex > 54) {
+    jour = 3;
+  } else if (questionIndex > 27) {
+    jour = 2;
+  }
+
+  document.getElementById('jour-rustine').textContent = String(jour);
+
+  for (let i = 1; i <= 3; i++) {
+    const point = document.getElementById('jour-point-' + i);
+    if (point) point.classList.toggle('actif', i === jour);
+  }
+}
+
+
 const SUPABASE_URL = 'https://bgtnraqwaxzeapdrheio.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_2NWC1qkJKWGKR8yGcyv6Yg_IQTPCdf3';
 
@@ -825,6 +868,7 @@ async function chargerProgression() {
 
   if (progression) {
     questionIndex = progression.prochaine_question || 0;
+    actualiserIndicateurJours();
     currentCardTheme = progression.theme_cartes || "Thème 1";
   }
 
@@ -1159,6 +1203,7 @@ async function envoyer() {
       bulleLia.textContent = reaction + (reaction ? "\n\n" : "") + question;
 
       questionIndex++;
+      actualiserIndicateurJours();
       compteurQuestions++;
       await enregistrerProgression();
 
@@ -1186,6 +1231,7 @@ async function envoyer() {
         Boolean(profilFinal && profilFinal.parcours_termine === true);
 
       parcoursTermine = ouvrirMatchApresReponse;
+      actualiserIndicateurJours();
     }
 
     // Après la fin du parcours, la discussion avec 3 reste libre.
