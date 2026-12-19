@@ -91,7 +91,7 @@ function actualiserIndicateurJours() {
 
   for (let i = 1; i <= 3; i++) {
     const point = document.getElementById('jour-point-' + i);
-    if (point) point.classList.toggle('actif', i === jour);
+    if (point) point.classList.toggle('actif', i <= jour);
   }
 }
 
