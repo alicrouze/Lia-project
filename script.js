@@ -918,8 +918,11 @@ function afficherCarte() {
   }
 
   var carte = phrasesCartes[indexCarte];
-  carteTitre.textContent = carte.titre;
-  carteTexte.textContent = carte.texte;
+  var carteAffichee = typeof window.traduireCarte3 === "function"
+    ? window.traduireCarte3(carte)
+    : carte;
+  carteTitre.textContent = carteAffichee.titre;
+  carteTexte.textContent = carteAffichee.texte;
 
   carteSwipe.style.transition = "opacity 2s cubic-bezier(0.25, 1, 0.5, 1), transform 2s cubic-bezier(0.25, 1, 0.5, 1), background 0.5s ease";
   carteSwipe.style.transform = "translate(-50%, -50%)";
@@ -1204,7 +1207,12 @@ async function envoyer() {
 
       currentTheme = "Thème " + (indexTheme + 1);
       const indicateur = document.getElementById('theme-courant');
-      if (indicateur) indicateur.textContent = theme.titre;
+      if (indicateur) indicateur.textContent =
+        (typeof langueActuelle3 === "function" &&
+         langueActuelle3() === "uk" &&
+         theme.titre_affiche)
+          ? theme.titre_affiche
+          : theme.titre;
 
       bulleLia.style.whiteSpace = 'pre-line';
       bulleLia.textContent = reaction + (reaction ? "\n\n" : "") + question;
@@ -1332,10 +1340,20 @@ async function demarrer() {
     currentTheme = "Thème " + (indexTheme + 1);
 
     const indicateur = document.getElementById('theme-courant');
-    if (indicateur) indicateur.textContent = theme.titre;
+    if (indicateur) indicateur.textContent =
+        (typeof langueActuelle3 === "function" &&
+         langueActuelle3() === "uk" &&
+         theme.titre_affiche)
+          ? theme.titre_affiche
+          : theme.titre;
+
+    const langueUK = typeof langueActuelle3 === "function" &&
+      langueActuelle3() === "uk";
 
     ajouterBulle(
-      "Nous reprenons là où nous nous étions arrêtés.\n\n" + question,
+      (langueUK
+        ? "Ми продовжуємо з того місця, де зупинилися.\n\n"
+        : "Nous reprenons là où nous nous étions arrêtés.\n\n") + question,
       'lia'
     );
     historique.push({ role: 'assistant', content: question });
@@ -1343,13 +1361,19 @@ async function demarrer() {
   } else {
     await afficherImagePleinEcran(imagesThemes["Thème 1"][0]);
 
-    ajouterBulle(
-      "Bonjour, je suis 3.\n\n\"Sur une montre, ce ne sont pas les aiguilles qui indiquent le temps qui passe, mais l'usure du bracelet.\"\n\nEs-tu prêt(e) à commencer ?",
-      'lia'
-    );
+    const langueUK = typeof langueActuelle3 === "function" &&
+      langueActuelle3() === "uk";
+
+    const messageBienvenue = langueUK
+      ? "Привіт, я — 3.\n\n«На годиннику час показують не стрілки, а зношеність ремінця».\n\nТи готовий(-а) почати?"
+      : "Bonjour, je suis 3.\n\n\"Sur une montre, ce ne sont pas les aiguilles qui indiquent le temps qui passe, mais l'usure du bracelet.\"\n\nEs-tu prêt(e) à commencer ?";
+
+    ajouterBulle(messageBienvenue, 'lia');
     historique.push({
       role: 'assistant',
-      content: "Bonjour, je suis 3. Es-tu prêt(e) à commencer ?"
+      content: langueUK
+        ? "Привіт, я — 3. Ти готовий(-а) почати ?"
+        : "Bonjour, je suis 3. Es-tu prêt(e) à commencer ?"
     });
   }
 }
@@ -1581,14 +1605,92 @@ async function ouvrirPanneau(cle) {
       return;
     }
 
+    var langueUK = typeof langueActuelle3 === "function" &&
+      langueActuelle3() === "uk";
+
     var textes = {
       cle: "<p>Vous êtes ici en sécurité. 3 ne connaît ni votre nom, ni votre visage, ni votre adresse. Votre identité n'appartient qu'à vous.</p><p><strong>Votre Clé d'Anonymat :</strong> [PSEUDO]</p><p><strong>Votre Code de récupération :</strong> (À venir)</p><p class='mention'>Conservez cette clé précieusement. Si vous perdez votre téléphone, c'est le seul moyen de retrouver votre compte.</p>",
-      apropos: "<p>3 n'est pas un assistant. 3 n'est pas un site de rencontre classique. 3 est un miroir.</p><p><strong>Les 3 promesses :</strong></p><p>1. Pas de photos, pas de profils. On écoute une âme.</p><p>2. L'acceptation des défauts. La compatibilité se joue sur votre capacité à comprendre les failles de l'autre.</p><p>3. L'intimité assumée. Le désir et les fantasmes sont le ciment d'une relation vraie.</p><p><strong>La règle des 3 jours :</strong> Pendant 3 jours, 3 apprend à vous connaître. À la fin, elle vous proposera une seule personne. Pour découvrir qui c'est, une participation financière vous sera demandée (via un code ou un paiement sécurisé). C'est le prix de la vérité et de l'anonymat.</p>",
+      apropos: langueUK ? `
+        <h3>Історія кохання, з якої народився застосунок 3</h3>
+
+        <p>Цей сайт народився з великої історії кохання між французом та українкою. Чоловіком і жінкою, яких, здавалося, розділяло все: мова, культура, країни, звички та життєві обставини.</p>
+
+        <p>Здавалося, ніщо не могло їх поєднати. Їхня історія видавалася неможливою. І все ж вона існує.</p>
+
+        <p>Саме ця історія — з її відмінностями, перешкодами, почуттями та силою — стала початком 3. Вона є її таємницею, душею та причиною її існування.</p>
+
+        <p>Адже вона навчила нас однієї важливої речі: двом людям не обов'язково бути схожими, щоб розуміти одне одного, і мати однакове минуле, щоб побудувати щось справжнє. Іноді те, що нас зближує, сильніше за все, що нас розділяє.</p>
+
+        <h3>3 — це не помічник. І це не звичайний сайт знайомств.</h3>
+        <p><strong>3 — це дзеркало.</strong></p>
+        <p>Простір, де можна пізнати одне одного по-іншому. Без зовнішності, без осуду та без необхідності вдавати когось іншого.</p>
+
+        <h3>Три обіцянки 3</h3>
+
+        <p><strong>1. Жодних фотографій, жодних анкет.</strong></p>
+        <p>Тут не обирають людину за фотографією чи кількома рядками опису. Тут є час, щоб відкрити людину через її слова, думки та чутливість. Навчитися слухати душу.</p>
+
+        <p><strong>2. Прийняття недоліків.</strong></p>
+        <p>Ніхто не ідеальний. Справжні стосунки — це не пошук людини без недоліків, а зустріч із тим, чиї слабкості можна зрозуміти, чиї недосконалості прийняти, а чесноти — цінувати. Сумісність також народжується з нашої здатності приймати іншу людину такою, якою вона є.</p>
+
+        <p><strong>3. Відвертість в інтимності.</strong></p>
+        <p>Інтимність, бажання та фантазії — це теж частина нас. Можливість говорити про них вільно, без сорому й осуду, допомагає краще зрозуміти власні очікування та очікування іншої людини. Адже глибокі стосунки будуються також на довірі та щирості.</p>
+
+        <h3>Правило трьох днів</h3>
+        <p>Протягом трьох днів 3 поступово пізнаватиме вас. Через ваші відповіді, роздуми, чесноти, недоліки та погляди на інтимність вона намагатиметься зрозуміти, ким ви є насправді.</p>
+
+        <p>Мета не в тому, щоб запропонувати вам безліч анкет або змусити гортати фотографії.</p>
+
+        <p>Наприкінці цього шляху 3 запропонує вам <strong>лише одну людину</strong> — ту, яка виявиться найбільш сумісною з вами.</p>
+
+        <p>Щоб відкрити свій Match, потрібно буде зробити фінансовий внесок за допомогою передплаченого квитка або коду активації.</p>
+
+        <p><strong>3 народилася з історії, якій, здавалося, ніщо не могло дати шансу. Вона існує, щоб дати шанс тим, кого, на перший погляд, розділяє все, але хто, можливо, створений для зустрічі.</strong></p>
+      ` : `
+        <h3>Une histoire d'amour à l'origine de 3</h3>
+
+        <p>Ce site est né d'une grande histoire d'amour entre un Français et une Ukrainienne. Un homme et une femme que tout semblait opposer : leur langue, leur culture, leur pays, leurs habitudes et les circonstances de la vie.</p>
+
+        <p>Rien ne semblait devoir les réunir. Leur histoire paraissait impossible. Et pourtant, elle existe.</p>
+
+        <p>C'est cette histoire, avec ses différences, ses obstacles, ses émotions et sa force, qui est à l'origine de 3. Elle en est le secret, l'âme et la raison d'être.</p>
+
+        <p>Car elle nous a appris une chose essentielle : deux personnes n'ont pas besoin de se ressembler pour se comprendre, ni d'avoir le même passé pour construire quelque chose de vrai. Parfois, ce qui nous rapproche dépasse tout ce qui nous sépare.</p>
+
+        <h3>3 n'est pas un assistant. 3 n'est pas un site de rencontre classique.</h3>
+        <p><strong>3 est un miroir.</strong></p>
+        <p>Un espace où l'on apprend à se découvrir autrement. Sans apparence, sans jugement et sans avoir à jouer un rôle.</p>
+
+        <h3>Les trois promesses de 3</h3>
+
+        <p><strong>1. Pas de photos, pas de profils.</strong></p>
+        <p>Ici, on ne choisit pas quelqu'un sur une image ou quelques lignes de présentation. On prend le temps de découvrir une personne à travers ses mots, ses pensées et sa sensibilité. On apprend à écouter une âme.</p>
+
+        <p><strong>2. L'acceptation des défauts.</strong></p>
+        <p>Personne n'est parfait. Une relation véritable ne consiste pas à trouver quelqu'un sans défauts, mais à rencontrer une personne dont on peut comprendre les fragilités, accepter les imperfections et apprécier les qualités. La compatibilité se construit aussi dans notre capacité à accueillir l'autre tel qu'il est.</p>
+
+        <p><strong>3. L'intimité assumée.</strong></p>
+        <p>L'intimité, le désir et les fantasmes font aussi partie de nous. Pouvoir en parler librement, sans honte ni jugement, permet de mieux comprendre ses attentes et celles de l'autre. Parce qu'une relation profonde se construit aussi dans la confiance et la sincérité.</p>
+
+        <h3>La règle des trois jours</h3>
+        <p>Pendant trois jours, 3 apprend progressivement à vous connaître. À travers vos réponses, vos réflexions, vos qualités, vos défauts et votre vision de l'intimité, elle cherche à comprendre qui vous êtes vraiment.</p>
+
+        <p>Il ne s'agit pas de vous proposer une multitude de profils, ni de vous laisser faire défiler des visages.</p>
+
+        <p>À la fin de ce parcours, 3 vous proposera <strong>une seule personne</strong> : celle qui ressortira comme la rencontre la plus compatible avec vous.</p>
+
+        <p>Pour découvrir votre Match, une participation financière sera demandée, au moyen d'un ticket prépayé ou d'un code d'activation.</p>
+
+        <p><strong>3 est née d'une histoire que tout semblait rendre impossible. Elle existe pour donner une chance à celles et ceux que tout semble opposer, mais qui pourraient pourtant se rencontrer.</strong></p>
+      `,
     };
 
     var txt = textes[cle] || "";
     if (cle === 'cle') txt = txt.replace('[PSEUDO]', nomUtilisateur || "");
-    contenu.innerHTML = "<h2>" + titres[cle] + "</h2>" + txt;
+    var titrePanneau = cle === 'apropos' && langueUK
+      ? "Про 3"
+      : titres[cle];
+    contenu.innerHTML = "<h2>" + titrePanneau + "</h2>" + txt;
     return;
   }
 

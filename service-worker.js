@@ -1,4 +1,4 @@
-const CACHE_NAME = "3-application-v6";
+const CACHE_NAME = "3-application-v7";
 
 const FICHIERS = [
   "./",
@@ -6,6 +6,9 @@ const FICHIERS = [
   "./style.css",
   "./script.js",
   "./donnees/langues/fr.json",
+    "./donnees/langues/questions-intimite.uk.json",
+    "./donnees/langues/questions.uk.json",
+    "./donnees/langues/langue.js",
   "./manifest.json",
   "./logo.png",
   "./icon-192.png",
