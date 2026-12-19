@@ -292,12 +292,14 @@ body { min-height: 100dvh; }
 #panneau.panneau-match #panneau-contenu::before {
   content: "";
   display: block;
-  width: 100%;
-  height: clamp(125px, 30vw, 190px);
-  margin: 0 0 24px;
-  border-radius: 14px;
-  background: url("images/bandeau-match.jpg") center 48% / cover no-repeat;
-  box-shadow: 0 5px 18px rgba(70, 53, 28, 0.12);
+  width: calc(100% + 40px);
+  height: auto;
+  aspect-ratio: 16 / 5;
+  margin: -40px -20px 24px;
+  border-radius: 0;
+  background: url("images/bandeau-match.jpg") center / contain no-repeat;
+  background-color: #f7f3eb;
+  box-shadow: none;
 }
 #panneau.panneau-match #panneau-contenu h2 {
   color: #9b7438;
@@ -325,6 +327,109 @@ body { min-height: 100dvh; }
 #panneau.panneau-match #panneau-contenu button + button {
   background: transparent;
   color: #80643b;
+}
+
+
+/* FENÊTRE DE CHAT DU MATCH */
+#panneau.panneau-match.panneau-chat-actif {
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+}
+
+#panneau.panneau-chat-actif #panneau-contenu {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+#panneau.panneau-chat-actif #panneau-contenu::before {
+  flex-shrink: 0;
+}
+
+.match-chat {
+  display: flex;
+  flex: 1;
+  min-height: 55dvh;
+  flex-direction: column;
+  width: 100%;
+}
+
+.match-chat-zone {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 25px 12px;
+}
+
+.match-chat-attente {
+  max-width: 390px;
+  margin: auto;
+  text-align: center;
+}
+
+.match-chat-symbole {
+  color: #b89459;
+  font-size: 34px;
+  margin-bottom: 20px;
+}
+
+.match-chat-attente h2 {
+  color: #9b7438 !important;
+  font-family: Baskerville, "Times New Roman", serif;
+  font-size: 25px !important;
+  font-weight: normal;
+}
+
+.match-chat-attente p {
+  color: #625647 !important;
+  font-family: Baskerville, "Times New Roman", serif;
+  font-size: 17px !important;
+  line-height: 1.7 !important;
+}
+
+.match-chat-composition {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid rgba(184,148,89,0.35);
+  border-radius: 28px;
+  background: #eee8dc;
+}
+
+.match-chat-composition input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #625647;
+  font-size: 14px;
+}
+
+.match-chat-composition input::placeholder {
+  color: #948675;
+}
+
+.match-chat-composition button {
+  width: 42px !important;
+  height: 42px;
+  flex-shrink: 0;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  opacity: 0.55;
+}
+
+.match-chat-note {
+  margin: 12px 0 0 !important;
+  color: #948675 !important;
+  font-size: 12px !important;
+  text-align: center;
 }
 
 /* CARTE SWIPE */

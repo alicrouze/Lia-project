@@ -1416,6 +1416,7 @@ document.addEventListener('click', function() {
 const VERSION_INFORMATION_ANALYSE_IA = "2026-12-15-v1";
 
 async function afficherPanneauMatch() {
+    document.getElementById('panneau').classList.remove('panneau-chat-actif');
   const contenu = document.getElementById('panneau-contenu');
   contenu.innerHTML = "<h2>Débloquer mon Match</h2><p>Vérification de ton parcours...</p>";
 
@@ -1467,11 +1468,33 @@ async function afficherPanneauMatch() {
     }
 
     if (profil.consentement_analyse_ia === true) {
+      document.getElementById('panneau').classList.add('panneau-chat-actif');
+
       contenu.innerHTML = `
-        <h2>Débloquer mon Match</h2>
-        <p>Tu as accepté l'analyse de tes réponses par l'intelligence artificielle.</p>
-        <p>Ton accord est enregistré. L'analyse ne commencera que lorsque le système de compatibilité sera opérationnel et que l'autre personne aura également accepté.</p>
-        <button onclick="choisirConsentementAnalyseIA(false)">Retirer mon accord</button>
+        <div class="match-chat">
+          <div class="match-chat-zone" aria-live="polite">
+            <div class="match-chat-attente">
+              <div class="match-chat-symbole">✦</div>
+              <h2>Ta rencontre se prépare…</h2>
+              <p>Quelque part, une autre personne termine peut-être elle aussi son chemin.</p>
+              <p>En attendant, laisse une place à cette rencontre.</p>
+            </div>
+          </div>
+
+          <div class="match-chat-composition">
+            <input
+              type="text"
+              placeholder="La conversation sera bientôt ouverte…"
+              disabled
+              aria-label="Message"
+            >
+            <button type="button" disabled aria-label="Envoyer">➤</button>
+          </div>
+
+          <p class="match-chat-note">
+            La conversation s'ouvrira lorsque votre Match sera confirmé.
+          </p>
+        </div>
       `;
     } else {
       contenu.innerHTML = `
@@ -1540,6 +1563,7 @@ async function ouvrirPanneau(cle) {
   var panneau = document.getElementById('panneau');
 
   panneau.classList.toggle('panneau-match', cle === 'match');
+  panneau.classList.remove('panneau-chat-actif');
   panneau.classList.add('visible');
 
   if (cle === 'match') {
