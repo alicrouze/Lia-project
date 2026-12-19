@@ -532,6 +532,17 @@ body { min-height: 100dvh; }
   overflow: hidden;
 }
 
+#indicateur-jours::before {
+  content: "";
+  position: absolute;
+  left: 31.3%;
+  top: 16.6%;
+  width: 38.3%;
+  height: 1px;
+  background: rgba(255, 220, 160, 0.65);
+  transform: translateY(-50%);
+}
+
 #jour-rustine {
   position: absolute;
   left: 51.2%;
@@ -594,4 +605,9 @@ body { min-height: 100dvh; }
     animation: none;
     opacity: 0.8;
   }
+}
+
+#jour-chiffre {
+  display: inline-block;
+  transform: translateY(-1px);
 }

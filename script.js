@@ -63,6 +63,10 @@ function actualiserIndicateurJours() {
     const rustine = document.createElement('span');
     rustine.id = 'jour-rustine';
 
+    const chiffre = document.createElement('span');
+    chiffre.id = 'jour-chiffre';
+    rustine.appendChild(chiffre);
+
     indicateur.appendChild(rustine);
 
     for (let i = 1; i <= 3; i++) {
@@ -83,7 +87,7 @@ function actualiserIndicateurJours() {
     jour = 2;
   }
 
-  document.getElementById('jour-rustine').textContent = String(jour);
+  document.getElementById('jour-chiffre').textContent = String(jour);
 
   for (let i = 1; i <= 3; i++) {
     const point = document.getElementById('jour-point-' + i);
