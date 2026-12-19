@@ -518,6 +518,57 @@
     intro.insertBefore(zone, intro.firstChild);
   }
 
+  function traduireInterfaceFixe() {
+    const uk = langueActuelle() === UK;
+
+    document.documentElement.lang = uk ? "uk" : "fr";
+
+    const menu = document.querySelectorAll("#menu-deroulant a");
+    const menuFR = [
+      "Mon Miroir", "Ma Clé", "À propos de 3",
+      "Débloquer mon Match", "Mes tickets"
+    ];
+    const menuUK = [
+      "Моє Дзеркало", "Мій ключ", "Про 3",
+      "Відкрити мій Match", "Мої квитки"
+    ];
+
+    menu.forEach((lien, i) => {
+      if (menuFR[i]) lien.textContent = uk ? menuUK[i] : menuFR[i];
+    });
+
+    const identite = document.getElementById("ecran-identite");
+    if (identite) {
+      const textes = [
+        ["h2", "Ton espace personnel", "Твій особистий простір"],
+        ["p", "Ton pseudo est ta seule identité. Aucun nom ni adresse e-mail ne sont demandés.", "Твій псевдонім — це твоя єдина особистість. Ім'я та електронна пошта не потрібні."],
+        ['label[for="identite-pseudo"]', "Ton pseudo", "Твій псевдонім"],
+        ['label[for="identite-motdepasse"]', "Ton mot de passe", "Твій пароль"],
+        ['label[for="sexe-user"]', "Je suis :", "Я:"],
+        ['label[for="sexe-cherche"]', "Je cherche :", "Я шукаю:"],
+        ['label[for="identite-cle"]', "Ta clé de récupération", "Твій ключ відновлення"],
+        ['label[for="identite-nouveau-motdepasse"]', "Nouveau mot de passe", "Новий пароль"]
+      ];
+
+      textes.forEach(([selecteur, fr, ukr]) => {
+        const element = identite.querySelector(selecteur);
+        if (element) element.textContent = uk ? ukr : fr;
+      });
+
+      const valeurs = [
+        ["#identite-pseudo", "placeholder", "Choisis ton pseudo", "Обери свій псевдонім"],
+        ["#identite-motdepasse", "placeholder", "6 caractères minimum", "Щонайменше 6 символів"],
+        ["#identite-cle", "placeholder", "Entre ta clé", "Введи свій ключ"],
+        ["#identite-nouveau-motdepasse", "placeholder", "6 caractères minimum", "Щонайменше 6 символів"]
+      ];
+
+      valeurs.forEach(([selecteur, attribut, fr, ukr]) => {
+        const element = identite.querySelector(selecteur);
+        if (element) element.setAttribute(attribut, uk ? ukr : fr);
+      });
+    }
+  }
+
   function choisirLangue(langue) {
     try {
       localStorage.setItem(CLE_LANGUE, langue === UK ? UK : FR);
@@ -526,6 +577,7 @@
     }
     traduireIntro();
     traduireDocument();
+    traduireInterfaceFixe();
   }
 
   // Les questionnaires ukrainiens conservent les titres canoniques français.
@@ -629,18 +681,23 @@
       mutations.forEach(function (mutation) {
         mutation.addedNodes.forEach(traduireNoeud);
         if (mutation.type === "characterData") traduireNoeud(mutation.target);
+        if (mutation.type === "attributes") traduireNoeud(mutation.target);
       });
     });
     observateur.observe(document.body, {
       childList: true,
       subtree: true,
-      characterData: true
+      characterData: true,
+      attributes: true,
+      attributeFilter: ["placeholder", "aria-label", "title"]
     });
   }
 
   function initialiser() {
     installerChoixLangue();
     traduireIntro();
+    traduireDocument();
+    traduireInterfaceFixe();
     demarrerObservateur();
   }
 
