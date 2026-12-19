@@ -87,6 +87,9 @@ function actualiserIndicateurJours() {
     jour = 2;
   }
 
+  const progression = Math.min(80, Math.max(0, questionIndex)) / 80 * 38.3;
+  indicateur.style.setProperty('--progression-trait', progression + '%');
+
   document.getElementById('jour-chiffre').textContent = String(jour);
 
   for (let i = 1; i <= 3; i++) {
