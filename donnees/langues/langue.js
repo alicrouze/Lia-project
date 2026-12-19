@@ -716,4 +716,11 @@
 
   window.choisirLangue3 = choisirLangue;
   window.langueActuelle3 = langueActuelle;
+
+  // Retraduit explicitement le contenu du panneau après son affichage.
+  window.traduirePanneau3 = function () {
+    if (langueActuelle() !== UK) return;
+    const panneau = document.getElementById("panneau-contenu");
+    if (panneau) traduireNoeud(panneau);
+  };
 })();

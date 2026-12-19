@@ -1,4 +1,4 @@
-const CACHE_NAME = "3-application-v8";
+const CACHE_NAME = "3-application-v9";
 
 const FICHIERS = [
   "./",

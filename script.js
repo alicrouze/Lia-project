@@ -1836,3 +1836,31 @@ function lancerEtoileFilante() {
 window.addEventListener('load', function() {
   setTimeout(lancerEtoileFilante, 1000);
 });
+
+// Relance la traduction après chaque affichage ou actualisation d'un panneau.
+(function installerTraductionPanneaux3() {
+  function envelopper(nom) {
+    const originale = window[nom];
+
+    if (typeof originale !== "function" || originale.__traductionPanneau3) {
+      return;
+    }
+
+    const enveloppee = async function (...args) {
+      const resultat = await originale.apply(this, args);
+
+      if (typeof window.traduirePanneau3 === "function") {
+        window.traduirePanneau3();
+      }
+
+      return resultat;
+    };
+
+    enveloppee.__traductionPanneau3 = true;
+    window[nom] = enveloppee;
+  }
+
+  envelopper("ouvrirPanneau");
+  envelopper("afficherPanneauMatch");
+  envelopper("choisirConsentementAnalyseIA");
+})();
