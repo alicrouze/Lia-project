@@ -590,12 +590,12 @@ body { min-height: 100dvh; }
 @keyframes halo-jour {
   0%, 100% {
     opacity: 0.85;
-    box-shadow: 0 0 6.5px 2.5px rgba(255,195,65,0.55);
+    box-shadow: 0 0 3.25px 1.25px rgba(255,195,65,0.55);
     transform: translate(-50%, -50%) scale(0.9);
   }
   50% {
     opacity: 1;
-    box-shadow: 0 0 10px 4.5px rgba(255,205,75,0.75);
+    box-shadow: 0 0 5px 2.25px rgba(255,205,75,0.75);
     transform: translate(-50%, -50%) scale(1.25);
   }
 }
