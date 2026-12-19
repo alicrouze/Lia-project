@@ -282,6 +282,51 @@ body { min-height: 100dvh; }
 #panneau-contenu .mention { font-size: 13px; color: rgba(255,255,255,0.5); font-style: italic; margin-top: 30px; }
 #fermer-panneau { position: absolute; top: calc(20px + env(safe-area-inset-top)); right: 20px; font-size: 24px; color: #fff; cursor: pointer; }
 
+/* PANNEAU MON MATCH */
+#panneau.panneau-match {
+  background: #f7f3eb;
+  color: #29251f;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+#panneau.panneau-match #panneau-contenu::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: clamp(125px, 30vw, 190px);
+  margin: 0 0 24px;
+  border-radius: 14px;
+  background: url("images/bandeau-match.jpg") center 48% / cover no-repeat;
+  box-shadow: 0 5px 18px rgba(70, 53, 28, 0.12);
+}
+#panneau.panneau-match #panneau-contenu h2 {
+  color: #9b7438;
+  font-family: Baskerville, "Times New Roman", serif;
+}
+#panneau.panneau-match #panneau-contenu p {
+  color: #51483d;
+}
+#panneau.panneau-match #fermer-panneau {
+  color: #fff;
+  text-shadow: 0 1px 5px rgba(0,0,0,0.65);
+}
+#panneau.panneau-match #panneau-contenu button {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+  padding: 14px 18px;
+  border: 1px solid #b89459;
+  border-radius: 10px;
+  background: #a98248;
+  color: #fff;
+  font-size: 15px;
+  cursor: pointer;
+}
+#panneau.panneau-match #panneau-contenu button + button {
+  background: transparent;
+  color: #80643b;
+}
+
 /* CARTE SWIPE */
 #carte-swipe { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 88vw; max-height: 80dvh; overflow-y: auto; background: rgba(15,23,42,0.96); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); border: 1px solid rgba(212,169,96,0.5); border-radius: 24px; padding: 25px 20px; z-index: 200; display: flex; flex-direction: column; align-items: center; gap: 15px; box-shadow: 0 15px 50px rgba(0,0,0,0.8); transition: opacity 2s cubic-bezier(0.25, 1, 0.5, 1), transform 2s cubic-bezier(0.25, 1, 0.5, 1), background 0.5s ease; }
 #carte-swipe.cachee { display: none; opacity: 0; pointer-events: none; transform: translate(-50%, -40%); }

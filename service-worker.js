@@ -1,4 +1,4 @@
-const CACHE_NAME = "3-application-v5";
+const CACHE_NAME = "3-application-v6";
 
 const FICHIERS = [
   "./",
@@ -12,7 +12,8 @@ const FICHIERS = [
   "./icon-512.png",
   "./logo_android.png",
   "./images/ecran-accueil.jpg",
-  "./images/chat.jpg"
+  "./images/chat.jpg",
+  "./images/bandeau-match.jpg"
 ];
 
 self.addEventListener("install", function (event) {

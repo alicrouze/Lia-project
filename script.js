@@ -1426,7 +1426,7 @@ async function afficherPanneauMatch() {
 
     const { data: profil, error } = await supabaseClient
       .from('profils')
-      .select('parcours_termine, consentement_analyse_ia, consentement_analyse_ia_date, consentement_analyse_ia_version')
+      .select('parcours_termine, majeur_confirme, majeur_confirme_date, consentement_analyse_ia, consentement_analyse_ia_date, consentement_analyse_ia_version')
       .eq('id', utilisateurId)
       .maybeSingle();
 
@@ -1436,6 +1436,15 @@ async function afficherPanneauMatch() {
       contenu.innerHTML = `
         <h2>Débloquer mon Match</h2>
         <p>Ton parcours avec 3 doit être entièrement terminé avant de pouvoir rechercher ton Match.</p>
+      `;
+      return;
+    }
+
+    if (profil.majeur_confirme !== true || !profil.majeur_confirme_date) {
+      contenu.innerHTML = `
+        <h2>Débloquer mon Match</h2>
+        <p>Cette rubrique est réservée aux personnes majeures.</p>
+        <p>La confirmation de majorité n'est pas enregistrée sur ton compte. Aucune analyse de réponses intimes ne peut être effectuée.</p>
       `;
       return;
     }
@@ -1523,12 +1532,14 @@ async function ouvrirPanneau(cle) {
     miroir: "Mon Miroir",
     cle: "Ma Clé",
     apropos: "À propos de 3",
-    match: "Débloquer mon Match"
+    match: "Débloquer mon Match",
+    'mes-tickets': "Mes tickets"
   };
 
   var contenu = document.getElementById('panneau-contenu');
   var panneau = document.getElementById('panneau');
 
+  panneau.classList.toggle('panneau-match', cle === 'match');
   panneau.classList.add('visible');
 
   if (cle === 'match') {
@@ -1537,10 +1548,18 @@ async function ouvrirPanneau(cle) {
   }
 
   if (cle !== 'miroir') {
+    if (cle === 'mes-tickets') {
+      contenu.innerHTML = `
+        <h2>Mes tickets</h2>
+        <p>Tu retrouveras ici tes tickets et tes éventuels codes d'accès.</p>
+        <p>La gestion des tickets sera disponible prochainement. Aucun paiement n'est actuellement proposé dans cette rubrique.</p>
+      `;
+      return;
+    }
+
     var textes = {
       cle: "<p>Vous êtes ici en sécurité. 3 ne connaît ni votre nom, ni votre visage, ni votre adresse. Votre identité n'appartient qu'à vous.</p><p><strong>Votre Clé d'Anonymat :</strong> [PSEUDO]</p><p><strong>Votre Code de récupération :</strong> (À venir)</p><p class='mention'>Conservez cette clé précieusement. Si vous perdez votre téléphone, c'est le seul moyen de retrouver votre compte.</p>",
       apropos: "<p>3 n'est pas un assistant. 3 n'est pas un site de rencontre classique. 3 est un miroir.</p><p><strong>Les 3 promesses :</strong></p><p>1. Pas de photos, pas de profils. On écoute une âme.</p><p>2. L'acceptation des défauts. La compatibilité se joue sur votre capacité à comprendre les failles de l'autre.</p><p>3. L'intimité assumée. Le désir et les fantasmes sont le ciment d'une relation vraie.</p><p><strong>La règle des 3 jours :</strong> Pendant 3 jours, 3 apprend à vous connaître. À la fin, elle vous proposera une seule personne. Pour découvrir qui c'est, une participation financière vous sera demandée (via un code ou un paiement sécurisé). C'est le prix de la vérité et de l'anonymat.</p>",
-      match: "<p>Votre rencontre se prépare. Ce menu s'activera à la fin de votre parcours avec 3.</p><h3>Le prix de la vérité : 9,99 €</h3><p>Pourquoi ce prix ? Parce que 3 ne vous propose pas un catalogue infini. Elle vous propose une seule personne, sélectionnée sur la base de vos failles, de vos désirs et de vos contradictions. C'est le prix d'une rencontre qui a du sens.</p><p><strong>Comment payer ?</strong></p><p>1. Par carte bancaire (paiement sécurisé et anonyme). L'application ne conserve aucune donnée liée à votre identité.</p><p>2. Par code d'activation (si vous préférez un anonymat total). Achetez un code de 9,99 € sur notre site partenaire et entrez-le ici.</p><p class='mention'>C'est le prix de la vérité et de l'anonymat.</p>"
     };
 
     var txt = textes[cle] || "";
