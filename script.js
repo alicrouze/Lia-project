@@ -1426,6 +1426,9 @@ function demarrerApp() {
 
 document.getElementById('zone-logo').addEventListener('click', function(e) {
   e.stopPropagation();
+  if (typeof window.traduireMenu3 === "function") {
+    window.traduireMenu3();
+  }
   document.getElementById('menu-deroulant').classList.toggle('visible');
 });
 document.addEventListener('click', function() {

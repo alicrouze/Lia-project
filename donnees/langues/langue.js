@@ -493,8 +493,7 @@
 
     const zone = document.createElement("div");
     zone.id = "choix-langue-3";
-    zone.style.cssText =
-      "display:flex;justify-content:center;align-items:center;gap:12px;margin:0 auto 22px;";
+    zone.style.cssText = "display:flex;justify-content:center;align-items:center;gap:12px;margin:24px auto 0;flex-wrap:wrap;";
 
     const titre = document.createElement("span");
     titre.textContent = "Langue / Мова :";
@@ -515,27 +514,35 @@
     uk.addEventListener("click", () => choisirLangue(UK));
 
     zone.append(titre, fr, uk);
-    intro.insertBefore(zone, intro.firstChild);
+    intro.appendChild(zone);
   }
+
+  window.traduireMenu3 = function() {
+    const uk = langueActuelle() === UK;
+    const traductions = {
+      "miroir": ["Mon Miroir", "Моє Дзеркало"],
+      "cle": ["Ma Clé", "Мій ключ"],
+      "apropos": ["À propos de 3", "Про 3"],
+      "match": ["Débloquer mon Match", "Відкрити мій Match"],
+      "mes-tickets": ["Mes tickets", "Мої квитки"]
+    };
+
+    document.querySelectorAll("#menu-deroulant a").forEach(function(lien) {
+      const onclick = lien.getAttribute("onclick") || "";
+      const resultat = onclick.match(/ouvrirPanneau\(['"]([^'"]+)['"]\)/);
+      if (!resultat) return;
+
+      const traduction = traductions[resultat[1]];
+      if (traduction) lien.textContent = traduction[uk ? 1 : 0];
+    });
+  };
 
   function traduireInterfaceFixe() {
     const uk = langueActuelle() === UK;
 
     document.documentElement.lang = uk ? "uk" : "fr";
 
-    const menu = document.querySelectorAll("#menu-deroulant a");
-    const menuFR = [
-      "Mon Miroir", "Ma Clé", "À propos de 3",
-      "Débloquer mon Match", "Mes tickets"
-    ];
-    const menuUK = [
-      "Моє Дзеркало", "Мій ключ", "Про 3",
-      "Відкрити мій Match", "Мої квитки"
-    ];
-
-    menu.forEach((lien, i) => {
-      if (menuFR[i]) lien.textContent = uk ? menuUK[i] : menuFR[i];
-    });
+    window.traduireMenu3();
 
     const identite = document.getElementById("ecran-identite");
     if (identite) {
