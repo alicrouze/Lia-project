@@ -408,8 +408,7 @@
   const dictionnaireFrancais = Object.assign(
     {},
     textes,
-    titresCartes,
-    textesCartes
+    titresCartes
   );
 
   const dictionnaireUkrainien = {};
@@ -812,8 +811,6 @@
   };
 
   function demarrerObservateur() {
-    traduireDocument();
-
     const observateur = new MutationObserver(function (mutations) {
       if (langueActuelle() !== UK) return;
 
@@ -834,9 +831,9 @@
 
   function initialiser() {
     installerChoixLangue();
-    traduireIntro();
     traduireDocument();
     traduireInterfaceFixe();
+    traduireIntro();
     demarrerObservateur();
   }
 
