@@ -589,6 +589,79 @@
     const uk = langueActuelle() === UK;
 
     document.documentElement.lang = uk ? "uk" : "fr";
+    window.traduireMenu3();
+
+    const identite = document.getElementById("ecran-identite");
+
+    if (identite) {
+      const textes = [
+        ["h2", "Ton espace personnel", "Твій особистий простір"],
+        ["p", "Ton pseudo est ta seule identité. Aucun nom ni adresse e-mail ne sont demandés.", "Твій псевдонім — це твоя єдина особистість. Ім'я та електронна пошта не потрібні."],
+        ['label[for="identite-pseudo"]', "Ton pseudo", "Твій псевдонім"],
+        ['label[for="identite-motdepasse"]', "Ton mot de passe", "Твій пароль"],
+        ["#zone-preferences h3", "Tes préférences", "Твої вподобання"],
+        ['label[for="sexe-user"]', "Je suis :", "Я:"],
+        ['label[for="sexe-cherche"]', "Je cherche :", "Я шукаю:"],
+        ['label[for="identite-cle"]', "Ta clé de récupération", "Твій ключ відновлення"],
+        ['label[for="identite-nouveau-motdepasse"]', "Nouveau mot de passe", "Новий пароль"]
+      ];
+
+      textes.forEach(([selecteur, fr, ukr]) => {
+        const element = identite.querySelector(selecteur);
+        if (element) element.textContent = uk ? ukr : fr;
+      });
+
+      const valeurs = [
+        ["#identite-pseudo", "placeholder", "Choisis ton pseudo", "Обери свій псевдонім"],
+        ["#identite-motdepasse", "placeholder", "6 caractères minimum", "Щонайменше 6 символів"],
+        ["#identite-cle", "placeholder", "Entre ta clé", "Введи свій ключ"],
+        ["#identite-nouveau-motdepasse", "placeholder", "6 caractères minimum", "Щонайменше 6 символів"]
+      ];
+
+      valeurs.forEach(([selecteur, attribut, fr, ukr]) => {
+        const element = identite.querySelector(selecteur);
+        if (element) element.setAttribute(attribut, uk ? ukr : fr);
+      });
+
+      const options = {
+        "": ["Choisis une réponse", "Обери відповідь"],
+        "un homme": ["Un homme", "Чоловік"],
+        "une femme": ["Une femme", "Жінка"],
+        "autre": ["Autre", "Інше"],
+        "peu importe": ["Peu importe", "Без різниці"]
+      };
+
+      identite.querySelectorAll("select option").forEach(option => {
+        const traduction = options[option.value];
+        if (traduction) option.textContent = traduction[uk ? 1 : 0];
+      });
+
+      const boutons = [
+        ['button[onclick="validerPreferencesCompte()"]', "Enregistrer mes préférences", "Зберегти мої вподобання"],
+        ['button[onclick="creerCompte()"]', "Créer mon compte", "Створити обліковий запис"],
+        ['button[onclick="connecterCompte()"]', "Me connecter", "Увійти"],
+        ['button[onclick="afficherRecuperation()"]', "J'ai perdu mon accès", "Я втратив(-ла) доступ"],
+        ['button[onclick="recupererCompte()"]', "Récupérer mon compte", "Відновити обліковий запис"]
+      ];
+
+      boutons.forEach(([selecteur, fr, ukr]) => {
+        const bouton = identite.querySelector(selecteur);
+        if (bouton) bouton.textContent = uk ? ukr : fr;
+      });
+    }
+
+    const champ = document.getElementById("user-input");
+    if (champ) {
+      champ.placeholder = uk
+        ? "Напиши мені щось..."
+        : "Écris-moi quelque chose...";
+    }
+  }
+
+  function choisirLangue(langue) {
+    const uk = langueActuelle() === UK;
+
+    document.documentElement.lang = uk ? "uk" : "fr";
 
     window.traduireMenu3();
 
