@@ -531,9 +531,7 @@
         "display:flex;justify-content:center;align-items:center;gap:12px;margin:auto auto 0;padding:12px 0 0;flex-wrap:wrap;position:relative;z-index:10000;";
 
       const titre = document.createElement("span");
-      titre.textContent = langueActuelle() === UK
-        ? "Оберіть мову:"
-        : "Choisir la langue :";
+      titre.id = "titre-choix-langue-3";
       titre.style.color = "#fff";
 
       const fr = document.createElement("button");
@@ -552,8 +550,14 @@
       zone.append(titre, fr, uk);
       intro.appendChild(zone);
     }
-  }
 
+    const titre = document.getElementById("titre-choix-langue-3");
+    if (titre) {
+      titre.textContent = langueActuelle() === UK
+        ? "Оберіть мову:"
+        : "Choisir la langue :";
+    }
+  }
   // Gestion centralisée des boutons, même si l'introduction est affichée plus tard.
   if (!window._clicLangue3Installe) {
     window._clicLangue3Installe = true;

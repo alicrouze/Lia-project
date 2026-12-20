@@ -1414,7 +1414,6 @@ async function chargerLangueAccueil() {
     console.error("Chargement de la langue :", erreur);
   }
 }
-
 window.traduireAccueil3 = chargerLangueAccueil;
 chargerLangueAccueil();
 
