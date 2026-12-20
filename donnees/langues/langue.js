@@ -531,7 +531,9 @@
         "display:flex;justify-content:center;align-items:center;gap:12px;margin:auto auto 0;padding:12px 0 0;flex-wrap:wrap;position:relative;z-index:10000;";
 
       const titre = document.createElement("span");
-      titre.textContent = "Langue / Мова :";
+      titre.textContent = langueActuelle() === UK
+        ? "Оберіть мову:"
+        : "Choisir la langue :";
       titre.style.color = "#fff";
 
       const fr = document.createElement("button");
