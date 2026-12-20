@@ -357,5 +357,48 @@
 </script>
 
 <script src="./donnees/langues/langue.js"></script>
+
+<script>
+/* DIAGNOSTIC CLICS TEMPORAIRE 3 */
+(function () {
+  const panneau = document.createElement("div");
+  panneau.id = "diagnostic-clics-3";
+  panneau.style.cssText =
+    "position:fixed;left:5px;right:5px;bottom:5px;z-index:2000000;" +
+    "background:#111;color:#7CFFB2;padding:10px;font:11px monospace;" +
+    "white-space:pre-wrap;overflow-wrap:anywhere;pointer-events:none;" +
+    "border:1px solid #7CFFB2;border-radius:8px;";
+
+  panneau.textContent = "DIAGNOSTIC 3 : en attente d'un toucher...";
+  document.body.appendChild(panneau);
+
+  function diagnostiquer(event) {
+    const cible = event.target;
+    const auDessus = document.elementFromPoint(event.clientX, event.clientY);
+    const nom = el => el
+      ? el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") +
+        (el.className && typeof el.className === "string"
+          ? "." + el.className.trim().replace(/\s+/g, ".") : "")
+      : "aucun";
+
+    panneau.textContent =
+      "DIAGNOSTIC CLICS 3\n" +
+      "Événement : " + event.type + "\n" +
+      "Cible : " + nom(cible) + "\n" +
+      "Au-dessus : " + nom(auDessus) + "\n" +
+      "Installation : " +
+        document.getElementById("installation-obligatoire")?.className + "\n" +
+      "Introduction : " +
+        document.getElementById("ecran-intro")?.className + "\n" +
+      "Image plein écran : " +
+        document.getElementById("image-plein-ecran")?.className;
+  }
+
+  document.addEventListener("pointerdown", diagnostiquer, true);
+  document.addEventListener("click", diagnostiquer, true);
+})();
+</script>
+<!-- FIN DIAGNOSTIC CLICS TEMPORAIRE 3 -->
+
 </body>
 </html>
