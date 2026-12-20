@@ -569,7 +569,14 @@
       event.preventDefault();
       event.stopPropagation();
 
-      choisirLangue(bouton.dataset.langue3);
+      const langue = bouton.dataset.langue3;
+
+      try {
+        localStorage.setItem(CLE_LANGUE, langue === "uk" ? "uk" : "fr");
+      } catch (e) {}
+
+      traduireIntro();
+      installerChoixLangue();
     }, true);
   }
 
@@ -714,6 +721,9 @@
     } catch (e) {
       console.warn("Impossible de mémoriser la langue.", e);
     }
+
+    // Actualise aussi le titre au-dessus des boutons de langue.
+    installerChoixLangue();
 
     // Change la langue sur place, sans recharger l'application.
     traduireDocument();
