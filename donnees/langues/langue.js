@@ -602,9 +602,10 @@
     } catch (e) {
       console.warn("Impossible de mémoriser la langue.", e);
     }
-    traduireIntro();
-    traduireDocument();
-    traduireInterfaceFixe();
+
+    // Recharge la page depuis les textes d'origine.
+    // L'initialisation appliquera ensuite la langue choisie.
+    window.location.reload();
   }
 
   // Les questionnaires ukrainiens conservent les titres canoniques français.
