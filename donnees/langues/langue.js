@@ -404,12 +404,41 @@
     };
   };
 
+  // Dictionnaire français-ukrainien et dictionnaire inverse.
+  const dictionnaireFrancais = Object.assign(
+    {},
+    textes,
+    titresCartes,
+    textesCartes
+  );
+
+  const dictionnaireUkrainien = {};
+
+  Object.keys(dictionnaireFrancais).forEach(function (francais) {
+    const ukrainien = dictionnaireFrancais[francais];
+
+    if (
+      typeof ukrainien === "string" &&
+      !Object.prototype.hasOwnProperty.call(dictionnaireUkrainien, ukrainien)
+    ) {
+      dictionnaireUkrainien[ukrainien] = francais;
+    }
+  });
+
   function traduireValeur(texte) {
     if (typeof texte !== "string") return texte;
+
     const propre = texte.trim();
     if (!propre) return texte;
-    const traduit = textes[propre] || titresCartes[propre];
+
+    const dictionnaire = langueActuelle() === UK
+      ? dictionnaireFrancais
+      : dictionnaireUkrainien;
+
+    const traduit = dictionnaire[propre];
+
     if (!traduit) return texte;
+
     return texte.replace(propre, traduit);
   }
 
@@ -448,8 +477,8 @@
   }
 
   function traduireDocument() {
-    if (langueActuelle() !== UK) return;
-    document.documentElement.lang = "uk";
+    const uk = langueActuelle() === UK;
+    document.documentElement.lang = uk ? "uk" : "fr";
     traduireNoeud(document.body);
   }
 
@@ -597,15 +626,22 @@
   }
 
   function choisirLangue(langue) {
+    const nouvelleLangue = langue === UK ? UK : FR;
+
     try {
-      localStorage.setItem(CLE_LANGUE, langue === UK ? UK : FR);
+      localStorage.setItem(CLE_LANGUE, nouvelleLangue);
     } catch (e) {
       console.warn("Impossible de mémoriser la langue.", e);
     }
 
-    // Recharge la page depuis les textes d'origine.
-    // L'initialisation appliquera ensuite la langue choisie.
-    window.location.reload();
+    // Change la langue sur place, sans recharger l'application.
+    traduireDocument();
+    traduireIntro();
+    traduireInterfaceFixe();
+
+    // Traduit également le panneau actuellement affiché.
+    const panneau = document.getElementById("panneau-contenu");
+    if (panneau) traduireNoeud(panneau);
   }
 
   // Les questionnaires ukrainiens conservent les titres canoniques français.
