@@ -566,7 +566,8 @@
         ["#identite-pseudo", "placeholder", "Choisis ton pseudo", "Обери свій псевдонім"],
         ["#identite-motdepasse", "placeholder", "6 caractères minimum", "Щонайменше 6 символів"],
         ["#identite-cle", "placeholder", "Entre ta clé", "Введи свій ключ"],
-        ["#identite-nouveau-motdepasse", "placeholder", "6 caractères minimum", "Щонайменше 6 символів"]
+        ["#identite-nouveau-motdepasse", "placeholder", "6 caractères minimum", "Щонайменше 6 символів"],
+        ["#user-input", "placeholder", "Écris-moi quelque chose...", "Напиши мені щось..."]
       ];
 
       valeurs.forEach(([selecteur, attribut, fr, ukr]) => {

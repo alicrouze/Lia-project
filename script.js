@@ -1318,7 +1318,11 @@ async function demarrer() {
 
   await new Promise(r => setTimeout(r, 2000));
 
-  input.placeholder = 'Écris-moi quelque chose...';
+  input.placeholder =
+    typeof window.langueActuelle3 === "function" &&
+    window.langueActuelle3() === "uk"
+      ? "Напиши мені щось..."
+      : "Écris-moi quelque chose...";
   sendBtn.onclick = envoyer;
   input.onkeypress = function(e) {
     if (e.key === 'Enter') envoyer();
