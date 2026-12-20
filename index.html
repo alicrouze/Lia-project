@@ -359,46 +359,7 @@
 <script src="./donnees/langues/langue.js"></script>
 
 <script>
-/* DIAGNOSTIC EVENEMENTS TEMPORAIRE 3 */
-(function () {
-  const panneau = document.getElementById("diagnostic-clics-3") ||
-    document.createElement("div");
 
-  panneau.id = "diagnostic-clics-3";
-  panneau.style.cssText =
-    "position:fixed;left:5px;right:5px;bottom:5px;z-index:2000000;" +
-    "background:#111;color:#7CFFB2;padding:10px;font:11px monospace;" +
-    "white-space:pre-wrap;overflow-wrap:anywhere;pointer-events:none;" +
-    "border:1px solid #7CFFB2;border-radius:8px;";
-
-  panneau.textContent = "DIAGNOSTIC 3 : en attente...";
-  if (!panneau.parentNode) document.body.appendChild(panneau);
-
-  function diagnostiquer(event) {
-    const cible = event.target;
-    const nom = el => el
-      ? el.tagName.toLowerCase() + (el.id ? "#" + el.id : "")
-      : "aucun";
-
-    panneau.textContent =
-      "ÉVÉNEMENT : " + event.type +
-      "\nCIBLE : " + nom(cible) +
-      "\nCANCELABLE : " + event.cancelable +
-      "\nDEFAULT PREVENTED : " + event.defaultPrevented +
-      "\nIS TRUSTED : " + event.isTrusted +
-      "\nHEURE : " + new Date().toLocaleTimeString();
-  }
-
-  [
-    "pointerdown", "pointerup", "pointercancel",
-    "touchstart", "touchend", "touchcancel",
-    "mousedown", "mouseup", "click"
-  ].forEach(type => {
-    document.addEventListener(type, diagnostiquer, true);
-  });
-})();
-</script>
-<!-- FIN DIAGNOSTIC CLICS TEMPORAIRE 3 -->
 
 </body>
 </html>
