@@ -704,20 +704,22 @@
 
   function demarrerObservateur() {
     traduireDocument();
+
     const observateur = new MutationObserver(function (mutations) {
       if (langueActuelle() !== UK) return;
+
       mutations.forEach(function (mutation) {
-        mutation.addedNodes.forEach(traduireNoeud);
-        if (mutation.type === "characterData") traduireNoeud(mutation.target);
-        if (mutation.type === "attributes") traduireNoeud(mutation.target);
+        mutation.addedNodes.forEach(function (noeud) {
+          traduireNoeud(noeud);
+        });
       });
     });
+
+    // On observe uniquement les nouveaux éléments.
+    // Les modifications faites par la traduction ne relancent plus l'observateur.
     observateur.observe(document.body, {
       childList: true,
-      subtree: true,
-      characterData: true,
-      attributes: true,
-      attributeFilter: ["placeholder", "aria-label", "title"]
+      subtree: true
     });
   }
 
