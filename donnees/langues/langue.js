@@ -711,6 +711,7 @@
 
     // Change la langue sur place, sans recharger l'application.
     traduireDocument();
+    if (window.traduireAccueil3) window.traduireAccueil3();
     traduireIntro();
     traduireInterfaceFixe();
 

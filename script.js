@@ -1383,15 +1383,29 @@ async function demarrer() {
 }
 
 async function chargerLangueAccueil() {
-  try {
-    const reponse = await fetch("./donnees/langues/fr.json");
-    if (!reponse.ok) throw new Error("Fichier de langue introuvable");
+  const uk = localStorage.getItem("3_langue") === "uk";
 
-    const langue = await reponse.json();
+  try {
+    let textes;
+
+    if (uk) {
+      textes = {
+        accroche: "Знайомства по-іншому",
+        phrase: "Протягом трьох днів ми будемо спілкуватися",
+        sans_photos: "Без фотографій",
+        sans_profils: "Без анкет",
+        ensemble: "Лише ти і я",
+        commencer: "Почати"
+      };
+    } else {
+      const reponse = await fetch("./donnees/langues/fr.json");
+      if (!reponse.ok) throw new Error("Fichier de langue introuvable");
+      const langue = await reponse.json();
+      textes = langue.accueil;
+    }
 
     document.querySelectorAll("#accueil [data-i18n]").forEach(element => {
-      const cle = element.dataset.i18n;
-      const texte = langue.accueil[cle];
+      const texte = textes[element.dataset.i18n];
       if (typeof texte === "string") {
         element.textContent = texte;
       }
@@ -1401,6 +1415,7 @@ async function chargerLangueAccueil() {
   }
 }
 
+window.traduireAccueil3 = chargerLangueAccueil;
 chargerLangueAccueil();
 
 document.getElementById('accueil').addEventListener('click', function() {
