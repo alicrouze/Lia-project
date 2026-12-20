@@ -447,7 +447,8 @@
 
       if (parent && parent.closest && (
         parent.closest("#accueil") ||
-        parent.closest("#jour-chiffre")
+        parent.closest("#jour-chiffre") ||
+        parent.closest("#ecran-intro")
       )) return;
 
       noeud.nodeValue = traduireValeur(noeud.nodeValue);
@@ -458,9 +459,11 @@
     if (
       noeud.id === "accueil" ||
       noeud.id === "jour-chiffre" ||
+      noeud.id === "ecran-intro" ||
       (noeud.closest && (
         noeud.closest("#accueil") ||
-        noeud.closest("#jour-chiffre")
+        noeud.closest("#jour-chiffre") ||
+        noeud.closest("#ecran-intro")
       ))
     ) return;
 
