@@ -526,7 +526,7 @@
       zone = document.createElement("div");
       zone.id = "choix-langue-3";
       zone.style.cssText =
-        "display:flex;justify-content:center;align-items:center;gap:12px;margin:24px auto 0;flex-wrap:wrap;position:relative;z-index:10000;";
+        "display:flex;justify-content:center;align-items:center;gap:12px;margin:auto auto 0;padding:12px 0 0;flex-wrap:wrap;position:relative;z-index:10000;";
 
       const titre = document.createElement("span");
       titre.textContent = "Langue / Мова :";
