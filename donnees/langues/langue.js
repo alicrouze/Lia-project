@@ -576,6 +576,7 @@
       } catch (e) {}
 
       traduireIntro();
+      traduireInterfaceFixe();
       installerChoixLangue();
     }, true);
   }
