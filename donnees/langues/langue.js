@@ -489,32 +489,51 @@
 
   function installerChoixLangue() {
     const intro = document.getElementById("ecran-intro");
-    if (!intro || document.getElementById("choix-langue-3")) return;
+    if (!intro) return;
 
-    const zone = document.createElement("div");
-    zone.id = "choix-langue-3";
-    zone.style.cssText = "display:flex;justify-content:center;align-items:center;gap:12px;margin:24px auto 0;flex-wrap:wrap;";
+    let zone = document.getElementById("choix-langue-3");
 
-    const titre = document.createElement("span");
-    titre.textContent = "Langue / Мова :";
-    titre.style.color = "#fff";
+    if (!zone) {
+      zone = document.createElement("div");
+      zone.id = "choix-langue-3";
+      zone.style.cssText =
+        "display:flex;justify-content:center;align-items:center;gap:12px;margin:24px auto 0;flex-wrap:wrap;position:relative;z-index:10000;";
 
-    const fr = document.createElement("button");
-    fr.type = "button";
-    fr.textContent = "Français";
-    fr.style.cssText =
-      "padding:9px 14px;border-radius:8px;border:1px solid #d4a960;background:#18233b;color:white;";
+      const titre = document.createElement("span");
+      titre.textContent = "Langue / Мова :";
+      titre.style.color = "#fff";
 
-    const uk = document.createElement("button");
-    uk.type = "button";
-    uk.textContent = "Українська";
-    uk.style.cssText = fr.style.cssText;
+      const fr = document.createElement("button");
+      fr.type = "button";
+      fr.dataset.langue3 = "fr";
+      fr.textContent = "Français";
+      fr.style.cssText =
+        "padding:9px 14px;border-radius:8px;border:1px solid #d4a960;background:#18233b;color:white;cursor:pointer;touch-action:manipulation;";
 
-    fr.addEventListener("click", () => choisirLangue(FR));
-    uk.addEventListener("click", () => choisirLangue(UK));
+      const uk = document.createElement("button");
+      uk.type = "button";
+      uk.dataset.langue3 = "uk";
+      uk.textContent = "Українська";
+      uk.style.cssText = fr.style.cssText;
 
-    zone.append(titre, fr, uk);
-    intro.appendChild(zone);
+      zone.append(titre, fr, uk);
+      intro.appendChild(zone);
+    }
+  }
+
+  // Gestion centralisée des boutons, même si l'introduction est affichée plus tard.
+  if (!window._clicLangue3Installe) {
+    window._clicLangue3Installe = true;
+
+    document.addEventListener("click", function (event) {
+      const bouton = event.target.closest("[data-langue3]");
+      if (!bouton) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+
+      choisirLangue(bouton.dataset.langue3);
+    }, true);
   }
 
   window.traduireMenu3 = function() {
