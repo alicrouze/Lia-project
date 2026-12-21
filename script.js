@@ -1,13 +1,66 @@
 const bulles = document.getElementById('bulles');
 const imagesThemes = {
-  "Thème 1": ["images/image_qui_je_suis.jpg", "images/image_qui_je_suis_2.jpg", "images/image_qui_je_suis3.jpg"],
-  "Thème 2": ["images/image_comment_j_aime_1.jpg", "images/image_comment_j_aime_2.jpg", "images/image_comment_j_aime_3.jpg"],
-  "Thème 3": ["images/image_avec_les_autres_1.jpg", "images/image_avec_les_autres_2.jpg", "images/image_avec_les_autres_3.jpg"],
-  "Thème 4": ["images/image_intimite_1.jpg", "images/image_intimite_2.jpg", "images/image_intimite_3.jpg"],
-  "Thème 5": ["images/image_valeurs_1.jpg", "images/image_valeurs_2.jpg", "images/image_valeurs_3.jpg"],
-  "Thème 6": ["images/image_famille_1.jpg", "images/image_famille_2.jpg", "images/image_famille_3.jpg"],
-  "Thème 7": ["images/image_contradictions_1.jpg", "images/image_contradictions_2.jpg", "images/image_contradictions_3.jpg"]
-};
+  "Thème 1": ["images/oeuvres/theme-1-rembrandt.jpg", "images/oeuvres/theme-1-manet-espada.jpg", "images/oeuvres/theme-1-meyer-macbeth.jpg"],
+  "Thème 2": ["images/oeuvres/theme-2-caravaggio.jpg", "images/oeuvres/theme-2-goya-sommeil-raison.jpg", "images/oeuvres/theme-2-nosferatu.jpg"],
+  "Thème 3": ["images/oeuvres/theme-3-artemisia.jpg", "images/oeuvres/theme-3-claude-cahun.jpg", "images/oeuvres/theme-3-netherlandish-busts-man-woman.jpg"],
+  "Thème 4": ["images/oeuvres/theme-4-barney-mirror.jpg", "images/oeuvres/theme-4-barney-painting-robe.jpg", "images/oeuvres/theme-4-hilma-af-klint.jpg"],
+  "Thème 5": ["images/oeuvres/theme-5-baldung-adam-eve.jpg", "images/oeuvres/theme-5-guerra-songe-mardochee.jpg", "images/oeuvres/theme-5-william-blake-public-domain.jpg"],
+  "Thème 6": ["images/oeuvres/theme-6-cassatt-boating-party.jpg", "images/oeuvres/theme-6-munch-moonlight.jpg", "images/oeuvres/theme-6-rowlandson-vauxhall-gardens.jpg"],
+  "Thème 7": ["images/oeuvres/theme-7-kandinsky.jpg", "images/oeuvres/theme-7-matisse-danse.jpg", "images/oeuvres/theme-7-rodin-penseur.jpg"],
+  "Thème 8": ["images/oeuvres/theme-8-blake-jobs-evil-dreams.jpg", "images/oeuvres/theme-8-fussli-public-domain.jpg", "images/oeuvres/theme-8-fussli-sorciere-nocturne.jpg"],
+  "Thème 9": ["images/oeuvres/theme-9-schiele-femme-assise.jpg", "images/oeuvres/theme-9-schiele-nu-drap.jpg", "images/oeuvres/theme-9-schiele-vue-de-dos.jpg"],
+  "Thème 10": ["images/oeuvres/theme-10-degas.jpg", "images/oeuvres/theme-10-toulouse-lautrec-reveil.jpg", "images/oeuvres/theme-10-toulouse-lautrec.jpg"],
+  "Thème 11": ["images/oeuvres/theme-11-fiorentino-trois-graces.jpg", "images/oeuvres/theme-11-kern-lust.jpg", "images/oeuvres/theme-11-rodin-iris.jpg"],
+  "Thème 12": ["images/oeuvres/theme-12-beardsley-dancers-reward.jpg", "images/oeuvres/theme-12-moreau-salome.jpg", "images/oeuvres/theme-12-rops-pornokrates.jpg"],
+  "Thème 13": ["images/oeuvres/theme-13-daumier-augures.jpg", "images/oeuvres/theme-13-moreau-bal-masque.jpg", "images/oeuvres/theme-13-probst-liberte.jpg"],
+  "Thème 14": ["images/oeuvres/theme-14-boullee-interieur.jpg", "images/oeuvres/theme-14-buhot-place-pigalle.jpg", "images/oeuvres/theme-14-whistler-rialto.jpg"],
+  "Thème 15": ["images/oeuvres/theme-15-bouguereau-proposal.jpg", "images/oeuvres/theme-15-cassatt-lettre.jpg", "images/oeuvres/theme-15-goeneutte-lettre.jpg"],
+  "Thème 16": ["images/oeuvres/theme-16-frieseke-memories.jpg", "images/oeuvres/theme-16-leyster-autoportrait.jpg", "images/oeuvres/theme-16-van-gogh-autoportrait.jpg"]
+}
+
+// PRECHARGEMENT INTELLIGENT DES ŒUVRES
+const cacheImages3 = new Map();
+
+function prechargerImage3(src) {
+  if (cacheImages3.has(src)) {
+    return cacheImages3.get(src);
+  }
+
+  const promesse = new Promise(function(resolve) {
+    const image = new Image();
+
+    image.onload = function() {
+      if (typeof image.decode === "function") {
+        image.decode().catch(function() {}).finally(function() {
+          resolve(true);
+        });
+      } else {
+        resolve(true);
+      }
+    };
+
+    image.onerror = function() {
+      cacheImages3.delete(src);
+      resolve(false);
+    };
+
+    image.src = src;
+  });
+
+  cacheImages3.set(src, promesse);
+  return promesse;
+}
+
+function prechargerImagesSuivantes3(srcActuelle) {
+  const toutesLesImages = Object.values(imagesThemes).flat();
+  const index = toutesLesImages.indexOf(srcActuelle);
+  const debut = index === -1 ? 0 : index + 1;
+
+  toutesLesImages.slice(debut, debut + 3).forEach(function(src) {
+    prechargerImage3(src);
+  });
+}
+
 const input = document.getElementById('user-input');
 const sendBtn = document.getElementById('send-btn');
 
@@ -750,8 +803,14 @@ async function afficherImagePleinEcran(src) {
     document.body.appendChild(div);
   }
 
+  // Attendre que l'œuvre actuelle soit chargée avant son affichage.
+  await prechargerImage3(src);
+
   div.innerHTML = '<img src="' + src + '">';
   div.classList.add('visible');
+
+  // Charger les trois prochaines œuvres en arrière-plan.
+  prechargerImagesSuivantes3(src);
 
   // Première étape : œuvre en plein écran pendant 5 secondes.
   await attendre(5000);
@@ -1156,7 +1215,7 @@ async function envoyer() {
       const indexThemeImage = Math.floor(questionIndex / 5);
       const indexQuestionImage = questionIndex % 5;
 
-      if (indexThemeImage < 7) {
+      if (indexThemeImage < 16) {
         const images = imagesThemes["Thème " + (indexThemeImage + 1)];
         let indexImage = -1;
 
@@ -1382,7 +1441,7 @@ async function demarrer() {
     historique.push({ role: 'assistant', content: question });
 
   } else {
-    await afficherImagePleinEcran(imagesThemes["Thème 1"][0]);
+    await afficherImagePleinEcran("images/image_qui_je_suis.jpg");
 
     const langueUK = typeof langueActuelle3 === "function" &&
       langueActuelle3() === "uk";
