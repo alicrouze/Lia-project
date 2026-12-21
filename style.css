@@ -201,7 +201,14 @@ body { min-height: 100dvh; }
 .bulle { touch-action: pan-x; white-space: pre-wrap; min-width: 88vw; width: 88vw; margin: 0 6vw; scroll-snap-align: center; flex-shrink: 0; padding: 22px; background: rgba(255,255,255,0.10); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.20); border-radius: 24px; color: #fff; font-size: 16px; line-height: 1.6; display: block; max-height: none; overflow: visible; }
 .bulle.user { background: rgba(100,130,200,0.25); }
 .bulle.image { display: flex; align-items: center; justify-content: center; padding: 10px; }
-.bulle.image img { max-width: 100%; max-height: 250px; border-radius: 16px; object-fit: cover; }
+.bulle.image img {
+  max-width: 100%;
+  max-height: 250px;
+  width: auto;
+  height: auto;
+  border-radius: 16px;
+  object-fit: contain;
+}
 
 /* ANIMATION DES 3 */
 .bulle .chiffre { animation: apparition 1.2s infinite; font-family: Baskerville, serif; font-weight: 300; font-size: 22px; color: #d4a960; opacity: 0; display: inline-block; }

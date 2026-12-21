@@ -731,23 +731,42 @@ function ajouterImage(src) {
   return b;
 }
 
-function afficherImagePleinEcran(src) {
+function attendre(ms) {
   return new Promise(function(resolve) {
-    if (document.activeElement) { document.activeElement.blur(); }
-    var div = document.getElementById('image-plein-ecran');
-    if (!div) {
-      div = document.createElement('div');
-      div.id = 'image-plein-ecran';
-      document.body.appendChild(div);
-    }
-    div.innerHTML = '<img src="' + src + '">';
-    div.classList.add('visible');
-    setTimeout(function() {
-      div.classList.remove('visible');
-      ajouterImage(src);
-      resolve();
-    }, 5000);
+    setTimeout(resolve, ms);
   });
+}
+
+async function afficherImagePleinEcran(src) {
+  if (document.activeElement) {
+    document.activeElement.blur();
+  }
+
+  var div = document.getElementById('image-plein-ecran');
+
+  if (!div) {
+    div = document.createElement('div');
+    div.id = 'image-plein-ecran';
+    document.body.appendChild(div);
+  }
+
+  div.innerHTML = '<img src="' + src + '">';
+  div.classList.add('visible');
+
+  // Première étape : œuvre en plein écran pendant 5 secondes.
+  await attendre(5000);
+
+  div.classList.remove('visible');
+
+  // Deuxième étape : œuvre entière dans la miniature pendant 3 secondes.
+  var miniature = ajouterImage(src);
+  miniature.scrollIntoView({
+    behavior: 'smooth',
+    block: 'nearest',
+    inline: 'center'
+  });
+
+  await attendre(3000);
 }
 
 const BANQUE_CARTES = {
