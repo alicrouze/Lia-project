@@ -5,6 +5,12 @@
   const FR = "fr";
   const UK = "uk";
 
+  try {
+    if (!localStorage.getItem(CLE_LANGUE)) {
+      localStorage.setItem(CLE_LANGUE, FR);
+    }
+  } catch (_) {}
+
   function langueActuelle() {
     try {
       return localStorage.getItem(CLE_LANGUE) === UK ? UK : FR;
