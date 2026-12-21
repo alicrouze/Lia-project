@@ -557,6 +557,14 @@
         ? "Оберіть мову:"
         : "Choisir la langue :";
     }
+
+    const langueSelectionnee = langueActuelle();
+    zone.querySelectorAll("[data-langue3]").forEach(bouton => {
+      const actif = bouton.dataset.langue3 === langueSelectionnee;
+      bouton.style.backgroundColor = actif ? "#f28c28" : "#18233b";
+      bouton.style.borderColor = actif ? "#f28c28" : "#d4a960";
+      bouton.style.color = "#ffffff";
+    });
   }
   // Gestion centralisée des boutons, même si l'introduction est affichée plus tard.
   if (!window._clicLangue3Installe) {
