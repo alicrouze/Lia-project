@@ -1260,6 +1260,14 @@ async function envoyer() {
 
     if (typeof reaction !== 'string') reaction = String(reaction || '');
     reaction = reaction.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+
+    // Supprimer les questions produites par l'IA et conserver ses observations.
+    reaction = reaction
+      .split(/(?<=[.!?])\s+/)
+      .filter(phrase => !/[?？]/.test(phrase))
+      .join(" ")
+      .trim();
+
     const attente = 1500 - (Date.now() - debut);
     if (attente > 0) await new Promise(r => setTimeout(r, attente));
 
