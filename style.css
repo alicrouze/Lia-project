@@ -271,7 +271,7 @@ body { min-height: 100dvh; }
   border-radius: 0 !important;
 }
 #image-plein-ecran.visible { opacity: 1; pointer-events: auto; }
-#image-plein-ecran img { width: 100vw; height: 100dvh; object-fit: cover; object-position: center center; transform: scale(1.4); border-radius: 0; }
+#image-plein-ecran img { width: 100vw; height: 100dvh; object-fit: cover; object-position: center center; transform: none; border-radius: 0; }
 
 /* MENU DÉROULANT */
 #menu-deroulant { position: absolute; top: calc(120px + env(safe-area-inset-top)); left: 6vw; width: 210px; background: rgba(25,35,65,0.96); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; display: none; flex-direction: column; z-index: 101; overflow: hidden; }
