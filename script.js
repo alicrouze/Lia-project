@@ -1219,7 +1219,7 @@ async function envoyer() {
         const images = imagesThemes["Thème " + (indexThemeImage + 1)];
         let indexImage = -1;
 
-        if (indexQuestionImage === 0 && indexThemeImage > 0) indexImage = 0;
+        if (indexQuestionImage === 0) indexImage = 0;
         else if (indexQuestionImage === 2) indexImage = 1;
         else if (indexQuestionImage === 4) indexImage = 2;
 
