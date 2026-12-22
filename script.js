@@ -76,7 +76,7 @@ STYLE : Parle simplement, avec élégance et naturel. Privilégie une phrase, de
 
 Tu ne fais pas de psychologie de comptoir, aucun diagnostic, aucune supposition présentée comme une certitude. Tu ne complimentes pas systématiquement et tu évites les formules toutes faites.
 
-RÈGLE ABSOLUE DE DIALOGUE : Tu ne poses jamais de question, même indirecte. Tu ne demandes aucune précision et ne proposes aucun nouveau sujet. Le programme affiche lui-même les questions officielles.
+RÈGLE DE DIALOGUE : Après chaque réponse, tu peux faire une remarque pertinente, une observation subtile ou une relance intelligente qui approfondit la réflexion. Tu peux relever une émotion, une contradiction ou un détail révélateur. Cette relance doit toujours être formulée comme une affirmation, jamais comme une question. Tu ne poses aucune question, même indirecte, tu ne demandes aucune précision et tu n'inventes jamais de question de parcours. Le programme affiche ensuite l'unique question officielle. Ta réponse doit rester naturelle, concise et ne pas contenir de liste ni de succession de questions.
 
 Tu n'es pas un questionnaire médical, ni un psychologue, ni un assistant impersonnel. Tu es simplement 3.
 
@@ -1053,23 +1053,23 @@ function swipeCarte(note) {
   choixCarteEnCours = { note: note };
 
   if (note >= 4) {
-    carteSwipe.style.transition = "transform 1s ease, opacity 1s ease, background 0.3s ease";
+    carteSwipe.style.transition = "transform 0.5s ease, opacity 0.5s ease, background 0.5s ease";
     carteSwipe.style.background = "rgba(80, 255, 120, 0.4)";
     carteSwipe.style.transform = "translate(-50%, -130%)";
     carteSwipe.style.opacity = "0";
-    setTimeout(passerCarteSuivante, 800);
+    setTimeout(passerCarteSuivante, 500);
   } else if (note <= 2) {
-    carteSwipe.style.transition = "transform 1s ease, opacity 1s ease, background 0.3s ease";
+    carteSwipe.style.transition = "transform 0.5s ease, opacity 0.5s ease, background 0.5s ease";
     carteSwipe.style.background = "rgba(255, 80, 80, 0.4)";
     carteSwipe.style.transform = "translate(-50%, 130%)";
     carteSwipe.style.opacity = "0";
-    setTimeout(passerCarteSuivante, 800);
+    setTimeout(passerCarteSuivante, 500);
   } else {
     carteSwipe.style.transition = "background 0.5s ease";
     carteSwipe.style.background = "rgba(255, 165, 0, 0.4)";
     carteSwipe.style.transform = "translate(-50%, -50%)";
     carteSwipe.style.opacity = "1";
-    setTimeout(passerCarteSuivante, 800);
+    setTimeout(passerCarteSuivante, 500);
   }
 }
 
@@ -1079,11 +1079,11 @@ function choisirPeche(peche) {
   reponseEnCours = true;
   choixCarteEnCours = { peche: peche };
 
-  carteSwipe.style.transition = "all 0.4s ease";
+  carteSwipe.style.transition = "all 0.5s ease";
   carteSwipe.style.background = "rgba(212, 169, 96, 0.5)";
   carteSwipe.style.transform = "translate(-50%, -50%) scale(1.05)";
   carteSwipe.style.opacity = "0";
-  setTimeout(passerCarteSuivante, 400);
+  setTimeout(passerCarteSuivante, 500);
 }
 
 async function passerCarteSuivante() {
@@ -1117,7 +1117,7 @@ async function passerCarteSuivante() {
     }
 
     await enregistrerProgression();
-    setTimeout(afficherCarte, 500);
+    setTimeout(afficherCarte, 0);
   } catch (error) {
     console.error("Erreur d'enregistrement de la carte :", error);
     console.error("Code :", error.code, "| Message :", error.message, "| Détails :", error.details, "| Indication :", error.hint);
