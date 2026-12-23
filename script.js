@@ -1054,19 +1054,19 @@ function swipeCarte(note) {
 
   if (note >= 4) {
     carteSwipe.style.transition = "transform 0.5s ease, opacity 0.5s ease, background 0.5s ease";
-    carteSwipe.style.background = "rgba(80, 255, 120, 0.4)";
+    carteSwipe.style.background = "rgba(40, 255, 105, 0.85)";
     carteSwipe.style.transform = "translate(-50%, -130%)";
     carteSwipe.style.opacity = "0";
     setTimeout(passerCarteSuivante, 500);
   } else if (note <= 2) {
     carteSwipe.style.transition = "transform 0.5s ease, opacity 0.5s ease, background 0.5s ease";
-    carteSwipe.style.background = "rgba(255, 80, 80, 0.4)";
+    carteSwipe.style.background = "rgba(255, 35, 65, 0.85)";
     carteSwipe.style.transform = "translate(-50%, 130%)";
     carteSwipe.style.opacity = "0";
     setTimeout(passerCarteSuivante, 500);
   } else {
     carteSwipe.style.transition = "background 0.5s ease";
-    carteSwipe.style.background = "rgba(255, 165, 0, 0.4)";
+    carteSwipe.style.background = "rgba(255, 125, 0, 0.9)";
     carteSwipe.style.transform = "translate(-50%, -50%)";
     carteSwipe.style.opacity = "1";
     setTimeout(passerCarteSuivante, 500);
