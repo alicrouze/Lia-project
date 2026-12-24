@@ -230,7 +230,11 @@ async function appelerGestionIdentite(
     "confirmer_majorite_age",
     "consentement_ia",
     "terminer_parcours",
-    "comparer_match"
+    "comparer_match",
+    "lister_match",
+    "debloquer_match",
+    "envoyer_message",
+    "lire_messages"
   ];
 
   const headers = {
@@ -1546,38 +1550,135 @@ document.addEventListener('click', function() {
 
 const VERSION_INFORMATION_ANALYSE_IA = "2026-12-15-v1";
 
+
+let intervalleActualisationMatch = null;
+let conversationMatchActive = null;
+
+function echapperTexteMatch(valeur) {
+  return String(valeur ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;",
+    '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+function arreterActualisationMatch() {
+  if (intervalleActualisationMatch !== null) {
+    clearInterval(intervalleActualisationMatch);
+    intervalleActualisationMatch = null;
+  }
+  conversationMatchActive = null;
+}
+
+function demarrerActualisationMatch() {
+  if (intervalleActualisationMatch !== null) {
+    clearInterval(intervalleActualisationMatch);
+  }
+
+  intervalleActualisationMatch = setInterval(async () => {
+    const panneau = document.getElementById("panneau");
+    if (!panneau || !panneau.classList.contains("visible") ||
+        !panneau.classList.contains("panneau-match")) {
+      arreterActualisationMatch();
+      return;
+    }
+
+    try {
+      if (conversationMatchActive) {
+        await actualiserMessagesMatch();
+      } else {
+        await actualiserListeMatch();
+      }
+    } catch (error) {
+      console.error("Actualisation du Match :", error);
+    }
+  }, 5000);
+}
+
+async function actualiserListeMatch() {
+  const contenu = document.getElementById("panneau-contenu");
+  if (conversationMatchActive || !contenu) return;
+
+  const resultat = await appelerGestionIdentite(
+    "lister_match", null, null, null
+  );
+
+  const matchs = Array.isArray(resultat.matchs) ? resultat.matchs : [];
+
+  if (matchs.length === 0) {
+    contenu.innerHTML = `
+      <h2>Débloquer mon Match</h2>
+      <p>Aucun Match enregistré pour le moment.</p>
+      <button type="button" onclick="lancerRechercheMatch()">Rechercher mon Match</button>
+    `;
+    return;
+  }
+
+  contenu.innerHTML = `
+    <h2>Mon Match</h2>
+    ${matchs.map(m => {
+      const id = echapperTexteMatch(m.match_id);
+      const score = Number(m.score_global);
+      const resume = echapperTexteMatch(m.resume_compatibilite);
+      const scoreHTML = Number.isFinite(score)
+        ? `<p>Compatibilité : <strong>${Math.round(score)} %</strong></p>` : "";
+
+      let etat = "";
+      let bouton = "";
+
+      if (m.debloque_par_moi && m.debloque_par_autre) {
+        etat = "<p>Les deux participants ont débloqué le Match.</p>";
+        bouton = `<button type="button" onclick="ouvrirConversationMatch('${id}')">Ouvrir la conversation</button>`;
+      } else if (m.debloque_par_moi) {
+        etat = "<p>Ton déblocage est confirmé. En attente de l'autre participant.</p>";
+      } else if (m.debloque_par_autre) {
+        etat = "<p>L'autre participant a débloqué le Match. À toi de décider.</p>";
+        bouton = `<button type="button" onclick="debloquerMonMatch('${id}')">Débloquer mon Match</button>`;
+      } else {
+        etat = "<p>La conversation s'ouvrira après le déblocage des deux participants.</p>";
+        bouton = `<button type="button" onclick="debloquerMonMatch('${id}')">Débloquer mon Match</button>`;
+      }
+
+      return `
+        <section class="match-resultat">
+          ${scoreHTML}
+          ${resume ? `<p>${resume}</p>` : ""}
+          ${etat}
+          ${bouton}
+        </section>
+      `;
+    }).join("")}
+    <button type="button" onclick="lancerRechercheMatch()">Relancer la recherche</button>
+  `;
+}
+
 async function afficherPanneauMatch() {
-    document.getElementById('panneau').classList.remove('panneau-chat-actif');
-  const contenu = document.getElementById('panneau-contenu');
-  contenu.innerHTML = "<h2>Débloquer mon Match</h2><p>Vérification de ton parcours...</p>";
+  arreterActualisationMatch();
+
+  const panneau = document.getElementById("panneau");
+  const contenu = document.getElementById("panneau-contenu");
+  panneau.classList.remove("panneau-chat-actif");
+  contenu.innerHTML = "<h2>Débloquer mon Match</h2><p>Vérification...</p>";
 
   try {
     if (!supabaseClient || !utilisateurId) {
-      throw new Error("Connecte-toi à ton compte pour accéder au Match.");
+      throw new Error("Connecte-toi à ton compte.");
     }
 
     const { data: profil, error } = await supabaseClient
-      .from('profils')
-      .select('parcours_termine, majeur_confirme, majeur_confirme_date, consentement_analyse_ia, consentement_analyse_ia_date, consentement_analyse_ia_version')
-      .eq('id', utilisateurId)
+      .from("profils")
+      .select("parcours_termine, majeur_confirme, majeur_confirme_date, consentement_analyse_ia, consentement_analyse_ia_date, consentement_analyse_ia_version")
+      .eq("id", utilisateurId)
       .maybeSingle();
 
     if (error) throw error;
 
     if (!profil || profil.parcours_termine !== true) {
-      contenu.innerHTML = `
-        <h2>Débloquer mon Match</h2>
-        <p>Ton parcours avec 3 doit être entièrement terminé avant de pouvoir rechercher ton Match.</p>
-      `;
+      contenu.innerHTML = "<h2>Débloquer mon Match</h2><p>Ton parcours doit être entièrement terminé.</p>";
       return;
     }
 
     if (profil.majeur_confirme !== true || !profil.majeur_confirme_date) {
-      contenu.innerHTML = `
-        <h2>Débloquer mon Match</h2>
-        <p>Cette rubrique est réservée aux personnes majeures.</p>
-        <p>La confirmation de majorité n'est pas enregistrée sur ton compte. Aucune analyse de réponses intimes ne peut être effectuée.</p>
-      `;
+      contenu.innerHTML = "<h2>Débloquer mon Match</h2><p>La confirmation de majorité est nécessaire.</p>";
       return;
     }
 
@@ -1588,58 +1689,203 @@ async function afficherPanneauMatch() {
     if (!decisionEnregistree) {
       contenu.innerHTML = `
         <h2>Débloquer mon Match</h2>
-        <p>Pour calculer la compatibilité, 3 utilisera un service d'intelligence artificielle externe, Groq.</p>
-        <p>L'analyse pourra porter sur tes réponses jungiennes et intimes, y compris les réponses à caractère sexuel.</p>
-        <p>Les réponses seront préparées sans ton pseudo ni ton identifiant de compte. Attention : les informations personnelles que tu pourrais écrire dans tes réponses libres peuvent malgré tout permettre de t'identifier.</p>
-        <p>Ton accord est libre. Tu peux refuser ou changer d'avis plus tard dans cette rubrique. L'analyse ne sera effectuée que si les deux personnes concernées ont donné leur accord.</p>
+        <p>Pour calculer la compatibilité, 3 utilisera le service d'intelligence artificielle Groq. L'analyse peut porter sur tes réponses jungiennes et intimes.</p>
+        <p>Les réponses seront préparées sans ton pseudo ni ton identifiant. Les informations personnelles écrites dans les réponses libres peuvent toutefois permettre de t'identifier.</p>
+        <p>Ton accord est libre. L'analyse ne sera effectuée que si les deux personnes ont donné leur accord.</p>
         <button onclick="choisirConsentementAnalyseIA(true)">J'accepte l'analyse IA</button>
         <button onclick="choisirConsentementAnalyseIA(false)">Je refuse</button>
       `;
       return;
     }
 
-    if (profil.consentement_analyse_ia === true) {
-      document.getElementById('panneau').classList.add('panneau-chat-actif');
-
-      contenu.innerHTML = `
-        <div class="match-chat">
-          <div class="match-chat-zone" aria-live="polite">
-            <div class="match-chat-attente">
-              <div class="match-chat-symbole">✦</div>
-              <h2>Ta rencontre se prépare…</h2>
-              <p>Quelque part, une autre personne termine peut-être elle aussi son chemin.</p>
-              <p>En attendant, laisse une place à cette rencontre.</p>
-            </div>
-          </div>
-
-          <div class="match-chat-composition">
-            <input
-              type="text"
-              placeholder="La conversation sera bientôt ouverte…"
-              disabled
-              aria-label="Message"
-            >
-            <button type="button" disabled aria-label="Envoyer">➤</button>
-          </div>
-
-          <p class="match-chat-note">
-            La conversation s'ouvrira lorsque votre Match sera confirmé.
-          </p>
-        </div>
-      `;
-    } else {
+    if (profil.consentement_analyse_ia !== true) {
       contenu.innerHTML = `
         <h2>Débloquer mon Match</h2>
-        <p>Tu as refusé l'analyse de tes réponses par l'intelligence artificielle. Aucune analyse ne sera effectuée avec tes réponses tant que tu n'auras pas accepté.</p>
+        <p>Tu as refusé l'analyse IA. Aucune analyse ne sera effectuée tant que tu n'auras pas accepté.</p>
         <button onclick="choisirConsentementAnalyseIA(true)">Accepter l'analyse IA</button>
       `;
+      return;
     }
+
+    await actualiserListeMatch();
+    demarrerActualisationMatch();
+
   } catch (error) {
     console.error("Erreur de vérification du Match :", error);
     contenu.innerHTML = `
       <h2>Débloquer mon Match</h2>
-      <p>Impossible de vérifier ton parcours ou ton choix de consentement. Réessaie plus tard.</p>
+      <p>Impossible de vérifier ton parcours ou ton consentement.</p>
+      <p>${echapperTexteMatch(error.message || error)}</p>
+      <button onclick="afficherPanneauMatch()">Réessayer</button>
     `;
+  }
+}
+
+async function lancerRechercheMatch() {
+  const contenu = document.getElementById("panneau-contenu");
+
+  if (!supabaseClient || !utilisateurId) {
+    contenu.innerHTML = "<h2>Débloquer mon Match</h2><p>Connecte-toi pour lancer la recherche.</p>";
+    return;
+  }
+
+  contenu.innerHTML = "<h2>Recherche en cours…</h2><p>3 analyse les compatibilités. Patiente quelques instants.</p>";
+
+  try {
+    const resultat = await appelerGestionIdentite(
+      "comparer_match", null, null, null
+    );
+
+    if (resultat.match_trouve === true) {
+      contenu.innerHTML = `
+        <h2>Une compatibilité a été trouvée</h2>
+        <p>Le Match est enregistré. L'identité de l'autre personne reste protégée.</p>
+        <p>La conversation nécessitera le déblocage indépendant des deux participants.</p>
+        <button type="button" onclick="afficherPanneauMatch()">Voir mon Match</button>
+      `;
+    } else {
+      contenu.innerHTML = `
+        <h2>Pas encore de Match</h2>
+        <p>Aucune compatibilité admissible n'a été trouvée pour le moment.</p>
+        <button onclick="afficherPanneauMatch()">Réessayer</button>
+      `;
+    }
+  } catch (error) {
+    console.error("Erreur de recherche du Match :", error);
+    contenu.innerHTML = `
+      <h2>Recherche impossible</h2>
+      <p>${echapperTexteMatch(error.message || error)}</p>
+      <button onclick="afficherPanneauMatch()">Réessayer</button>
+    `;
+  }
+}
+
+async function debloquerMonMatch(matchId) {
+  const contenu = document.getElementById("panneau-contenu");
+  contenu.innerHTML = "<h2>Déblocage du Match</h2><p>Vérification sécurisée...</p>";
+
+  try {
+    const resultat = await appelerGestionIdentite(
+      "debloquer_match", null, null, null, null, null,
+      { match_id: matchId }
+    );
+
+    if (resultat.conversation_ouverte && resultat.conversation_id) {
+      await afficherConversationMatch(resultat.conversation_id);
+    } else {
+      contenu.innerHTML = `
+        <h2>Déblocage confirmé</h2>
+        <p>Ton déblocage est enregistré.</p>
+        <p>La conversation s'ouvrira dès que l'autre participant aura également débloqué le Match.</p>
+        <button type="button" onclick="afficherPanneauMatch()">Actualiser</button>
+      `;
+    }
+  } catch (error) {
+    contenu.innerHTML = `
+      <h2>Déblocage impossible</h2>
+      <p>${echapperTexteMatch(error.message || error)}</p>
+      <button type="button" onclick="afficherPanneauMatch()">Revenir</button>
+    `;
+  }
+}
+
+async function ouvrirConversationMatch(matchId) {
+  const contenu = document.getElementById("panneau-contenu");
+  contenu.innerHTML = "<h2>Ouverture de la conversation</h2><p>Vérification des deux déblocages...</p>";
+
+  try {
+    const resultat = await appelerGestionIdentite(
+      "debloquer_match", null, null, null, null, null,
+      { match_id: matchId }
+    );
+
+    if (!resultat.conversation_ouverte || !resultat.conversation_id) {
+      throw new Error("La conversation n'est pas encore ouverte.");
+    }
+
+    await afficherConversationMatch(resultat.conversation_id);
+  } catch (error) {
+    contenu.innerHTML = `
+      <h2>Conversation indisponible</h2>
+      <p>${echapperTexteMatch(error.message || error)}</p>
+      <button onclick="afficherPanneauMatch()">Revenir</button>
+    `;
+  }
+}
+
+async function afficherConversationMatch(conversationId) {
+  conversationMatchActive = conversationId;
+
+  const panneau = document.getElementById("panneau");
+  const contenu = document.getElementById("panneau-contenu");
+
+  panneau.classList.add("panneau-chat-actif");
+  contenu.innerHTML = `
+    <h2>Notre conversation</h2>
+    <div id="match-messages" aria-live="polite"></div>
+    <form id="formulaire-message-match">
+      <textarea id="texte-message-match" maxlength="5000"
+        placeholder="Écris ton message..." required></textarea>
+      <button type="submit">Envoyer</button>
+    </form>
+    <button type="button" onclick="afficherPanneauMatch()">Retour aux Matchs</button>
+  `;
+
+  document.getElementById("formulaire-message-match")
+    .addEventListener("submit", envoyerMessageMatch);
+
+  await actualiserMessagesMatch();
+  demarrerActualisationMatch();
+}
+
+async function actualiserMessagesMatch() {
+  if (!conversationMatchActive) return;
+
+  const resultat = await appelerGestionIdentite(
+    "lire_messages", null, null, null, null, null,
+    { conversation_id: conversationMatchActive }
+  );
+
+  const zone = document.getElementById("match-messages");
+  if (!zone) return;
+
+  const messages = Array.isArray(resultat.messages) ? resultat.messages : [];
+  zone.innerHTML = messages.map(m => {
+    const moi = m.auteur_id === utilisateurId;
+    const date = m.cree_le ? new Date(m.cree_le).toLocaleString() : "";
+    return `
+      <div class="message-match ${moi ? "message-match-moi" : "message-match-autre"}">
+        <p>${echapperTexteMatch(m.contenu)}</p>
+        <small>${echapperTexteMatch(date)}</small>
+      </div>
+    `;
+  }).join("");
+
+  zone.scrollTop = zone.scrollHeight;
+}
+
+async function envoyerMessageMatch(e) {
+  e.preventDefault();
+
+  const champ = document.getElementById("texte-message-match");
+  const contenu = champ ? champ.value.trim() : "";
+  if (!contenu || !conversationMatchActive) return;
+
+  const bouton = e.submitter;
+  if (bouton) bouton.disabled = true;
+
+  try {
+    await appelerGestionIdentite(
+      "envoyer_message", null, null, null, null, null,
+      { conversation_id: conversationMatchActive, contenu: contenu }
+    );
+
+    champ.value = "";
+    await actualiserMessagesMatch();
+  } catch (error) {
+    alert(error.message || "Impossible d'envoyer le message.");
+  } finally {
+    if (bouton) bouton.disabled = false;
   }
 }
 
@@ -1682,6 +1928,7 @@ async function choisirConsentementAnalyseIA(accepte) {
 }
 
 async function ouvrirPanneau(cle) {
+  if (cle !== "match" && typeof arreterActualisationMatch === "function") arreterActualisationMatch();
   var titres = {
     miroir: "Mon Miroir",
     cle: "Ma Clé",
