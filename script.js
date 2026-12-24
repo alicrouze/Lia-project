@@ -231,6 +231,7 @@ async function appelerGestionIdentite(
     "consentement_ia",
     "terminer_parcours",
     "comparer_match",
+    "chat_3",
     "lister_match",
     "debloquer_match",
     "envoyer_message",
@@ -1238,28 +1239,26 @@ async function envoyer() {
 
     const debut = Date.now();
     let reaction = '';
-    let essais = 0;
+    try {
+      const historiqueChat = [
+        ...historique.filter(m => m.role === 'system'),
+        ...historique.filter(m => m.role !== 'system').slice(-8)
+      ];
 
-    while (typeof puter === 'undefined' && essais < 50) {
-      await new Promise(r => setTimeout(r, 100));
-      essais++;
-    }
+      const resultatIA = await appelerGestionIdentite(
+        "chat_3",
+        null,
+        null,
+        null,
+        null,
+        null,
+        { historique: historiqueChat }
+      );
 
-    if (typeof puter === 'undefined') {
-      console.error("La bibliothèque Puter n'est pas disponible.");
-      reaction = "Je rencontre un petit problème technique, mais ton message est bien reçu.";
-    } else {
-      try {
-        const reponse = await puter.ai.chat(historique, { model: 'gpt-4o-mini' });
-        reaction = reponse;
-
-        if (typeof reponse === 'object' && reponse !== null && reponse.message) {
-          reaction = reponse.message.content || reponse.message;
-        }
-      } catch (erreurIA) {
-        console.error("Erreur de réponse de 3 (Puter) :", erreurIA);
-        reaction = "Je rencontre un petit problème technique. Ton parcours est néanmoins enregistré.";
-      }
+      reaction = resultatIA.reponse;
+    } catch (erreurIA) {
+      console.error("Erreur de réponse de 3 (Vaaya) :", erreurIA);
+      reaction = "Je rencontre un petit problème technique. Ton parcours est néanmoins enregistré.";
     }
 
     if (typeof reaction !== 'string') reaction = String(reaction || '');
