@@ -1571,6 +1571,12 @@ function arreterActualisationMatch() {
   conversationMatchActive = null;
 }
 
+function fermerPanneau() {
+  arreterActualisationMatch();
+  const panneau = document.getElementById("panneau");
+  if (panneau) panneau.classList.remove("visible", "panneau-chat-actif");
+}
+
 function demarrerActualisationMatch() {
   if (intervalleActualisationMatch !== null) {
     clearInterval(intervalleActualisationMatch);
@@ -1817,20 +1823,22 @@ async function ouvrirConversationMatch(matchId) {
 
 async function afficherConversationMatch(conversationId) {
   conversationMatchActive = conversationId;
-
   const panneau = document.getElementById("panneau");
   const contenu = document.getElementById("panneau-contenu");
 
   panneau.classList.add("panneau-chat-actif");
   contenu.innerHTML = `
-    <h2>Notre conversation</h2>
-    <div id="match-messages" aria-live="polite"></div>
-    <form id="formulaire-message-match">
-      <textarea id="texte-message-match" maxlength="5000"
-        placeholder="Écris ton message..." required></textarea>
-      <button type="submit">Envoyer</button>
-    </form>
-    <button type="button" onclick="afficherPanneauMatch()">Retour aux Matchs</button>
+    <div class="match-chat">
+      <h2>Notre conversation</h2>
+      <div id="match-messages" class="match-chat-messages" aria-live="polite"></div>
+      <form id="formulaire-message-match" class="match-chat-composition">
+        <textarea id="texte-message-match" maxlength="5000"
+          placeholder="Écris ton message..." required></textarea>
+        <button type="submit">Envoyer</button>
+      </form>
+      <button type="button" class="match-chat-retour"
+        onclick="afficherPanneauMatch()">Retour aux Matchs</button>
+    </div>
   `;
 
   document.getElementById("formulaire-message-match")
@@ -1839,7 +1847,6 @@ async function afficherConversationMatch(conversationId) {
   await actualiserMessagesMatch();
   demarrerActualisationMatch();
 }
-
 async function actualiserMessagesMatch() {
   if (!conversationMatchActive) return;
 
