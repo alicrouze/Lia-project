@@ -1321,7 +1321,8 @@ async function envoyer() {
         console.warn("Parcours non marqué comme terminé : certaines réponses ou cartes sont manquantes.");
       }
 
-      bulleLia.textContent = reaction +
+      bulleLia.textContent = "Votre parcours est terminé. Félicitations !\n\n" +
+        reaction +
         (reaction ? "\n\n" : "") +
         "Merci pour ta sincérité. Nous avons parcouru les 16 thèmes et les 80 questions. Tes réponses vont permettre de mieux comprendre ta personnalité et tes attentes.";
 
@@ -1659,12 +1660,43 @@ async function actualiserListeMatch() {
   `;
 }
 
+function afficherEcranAttenteMatch() {
+  arreterActualisationMatch();
+
+  const panneau = document.getElementById("panneau");
+  const contenu = document.getElementById("panneau-contenu");
+
+  if (!panneau || !contenu) return;
+
+  panneau.classList.remove("panneau-chat-actif");
+  panneau.classList.add("panneau-attente-match");
+
+  contenu.innerHTML = `
+    <div class="match-attente-contenu">
+      <h2>Votre rencontre se prépare…</h2>
+      <p>Votre Match vous écrira ici dès que la rencontre sera prête.</p>
+      <button type="button" onclick="afficherListeMatchsDepuisAttente()">
+        Consulter mes Matchs
+      </button>
+    </div>
+  `;
+}
+
+async function afficherListeMatchsDepuisAttente() {
+  const panneau = document.getElementById("panneau");
+  if (!panneau) return;
+
+  panneau.classList.remove("panneau-attente-match");
+  await actualiserListeMatch();
+  demarrerActualisationMatch();
+}
+
 async function afficherPanneauMatch() {
   arreterActualisationMatch();
 
   const panneau = document.getElementById("panneau");
   const contenu = document.getElementById("panneau-contenu");
-  panneau.classList.remove("panneau-chat-actif");
+  panneau.classList.remove("panneau-chat-actif", "panneau-attente-match");
   contenu.innerHTML = "<h2>Débloquer mon Match</h2><p>Vérification...</p>";
 
   try {
@@ -1715,8 +1747,7 @@ async function afficherPanneauMatch() {
       return;
     }
 
-    await actualiserListeMatch();
-    demarrerActualisationMatch();
+    afficherEcranAttenteMatch();
 
   } catch (error) {
     console.error("Erreur de vérification du Match :", error);
