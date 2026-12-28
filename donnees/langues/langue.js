@@ -152,6 +152,14 @@
       "Твоя згода є добровільною. Ти можеш відмовитися або змінити рішення пізніше в цьому розділі. Аналіз відбудеться лише за умови згоди обох людей.",
     "J'accepte l'analyse IA": "Я погоджуюся на аналіз ШІ",
     "Je refuse": "Я відмовляюся",
+    "Félicitations ! Vous avez répondu à toutes les questions. À présent, votre rencontre se prépare…":
+      "Вітаємо! Ви відповіли на всі запитання. Тепер ваша зустріч готується…",
+    "Votre rencontre se prépare…":
+      "Ваша зустріч готується…",
+    "Votre Match vous écrira ici dès que la rencontre sera prête.":
+      "Ваш Match напише вам тут, щойно зустріч буде готова.",
+    "Consulter mes Matchs":
+      "Переглянути мої Match",
     "Ta rencontre se prépare…": "Твоя зустріч готується…",
     "Quelque part, une autre personne termine peut-être elle aussi son chemin.":
       "Десь інша людина, можливо, також завершує свій шлях.",

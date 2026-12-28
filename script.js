@@ -1321,10 +1321,8 @@ async function envoyer() {
         console.warn("Parcours non marqué comme terminé : certaines réponses ou cartes sont manquantes.");
       }
 
-      bulleLia.textContent = "Votre parcours est terminé. Félicitations !\n\n" +
-        reaction +
-        (reaction ? "\n\n" : "") +
-        "Merci pour ta sincérité. Nous avons parcouru les 16 thèmes et les 80 questions. Tes réponses vont permettre de mieux comprendre ta personnalité et tes attentes.";
+      bulleLia.textContent = "Félicitations ! Vous avez répondu à toutes les questions. À présent, votre rencontre se prépare…" +
+        (reaction ? "\n\n" + reaction : "");
 
       const { data: profilFinal, error: erreurProfilFinal } =
         await supabaseClient
